@@ -1,0 +1,11 @@
+Name,SKU__c,Category__c,Price__c,Stock_Quantity__c,Description__c,Image_URL__c,Active__c
+Wireless Mouse,MOUSE-001,Electronics,799,25,Wireless optical mouse,https://placehold.co/600x400?text=Wireless+Mouse,true
+Bluetooth Headphones,HEAD-001,Electronics,1499,20,Bluetooth headphones,https://placehold.co/600x400?text=Headphones,true
+Smart Watch,WATCH-001,Electronics,2499,15,Smart fitness watch,https://placehold.co/600x400?text=Smart+Watch,true
+Laptop Bag,BAG-001,Fashion,999,18,Stylish laptop bag,https://placehold.co/600x400?text=Laptop+Bag,true
+Running Shoes,SHOE-001,Fashion,1999,12,Comfortable running shoes,https://placehold.co/600x400?text=Running+Shoes,true
+Cotton T Shirt,TSHIRT-001,Fashion,599,30,Casual cotton T shirt,https://placehold.co/600x400?text=T+Shirt,true
+Coffee Mug,MUG-001,Home,299,40,Ceramic coffee mug,https://placehold.co/600x400?text=Coffee+Mug,true
+Programming Book,BOOK-001,Books,499,22,Programming learning book,https://placehold.co/600x400?text=Programming+Book,true
+Face Wash,BEAUTY-001,Beauty,249,35,Daily face wash,https://placehold.co/600x400?text=Face+Wash,true
+Football,BALL-001,Sports,899,10,Training football,https://placehold.co/600x400?text=Football,true

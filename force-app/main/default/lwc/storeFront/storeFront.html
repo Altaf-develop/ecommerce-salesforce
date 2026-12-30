@@ -1,0 +1,102 @@
+﻿
+<template>
+    <lightning-card title="E-Commerce Store" icon-name="utility:shopping_bag">
+        <div class="store-container">
+
+            <div class="header">
+                <h1>Welcome to Our Store</h1>
+                <p>Find your favourite products</p>
+            </div>
+
+            <div class="filters">
+                <lightning-input
+                    type="search"
+                    label="Search Products"
+                    placeholder="Search by product name..."
+                    value={searchKey}
+                    onchange={handleSearch}>
+                </lightning-input>
+
+                <lightning-combobox
+                    label="Category"
+                    value={selectedCategory}
+                    options={categoryOptions}
+                    onchange={handleCategory}>
+                </lightning-combobox>
+            </div>
+
+            <template if:true={products}>
+                <div class="product-grid">
+                    <template for:each={products} for:item="product">
+                        <div class="product-card" key={product.Id}>
+
+                            <img src={product.Image_URL__c}
+                                alt={product.Name}
+                                class="product-image"/>
+
+                            <h2>{product.Name}</h2>
+                            <p>{product.Category__c}</p>
+                            <h3>₹{product.Price__c}</h3>
+                            <p>Stock: {product.Stock_Quantity__c}</p>
+
+                            <lightning-button
+                                label="Add to Cart"
+                                variant="brand"
+                                data-id={product.Id}
+                                onclick={handleAddToCart}
+                                disabled={product.outOfStock}>
+                            </lightning-button>
+
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <template if:true={error}>
+                <p class="error-message">Unable to load products.</p>
+            </template>
+
+            <div class="cart-section">
+                <h2>Shopping Cart</h2>
+                <p>Total Items: {cartCount}</p>
+                <p>Cart Total: ₹{cartTotal}</p>
+                <template for:each={cart} for:item="item">
+                    <div key={item.Id} class="cart-item">
+                        <span>{item.Name}</span>
+                        <span>Qty: {item.quantity}</span>
+                        <span>₹{item.Price__c}</span>
+                    </div>
+                </template>
+            </div>
+
+            <div class="checkout-section">
+                <h2>Checkout</h2>
+
+                <lightning-input
+                    label="Customer Name"
+                    name="customerName"
+                    value={customerName}
+                    onchange={handleCustomerInput}
+                    required>
+                </lightning-input>
+
+                <lightning-input
+                    type="email"
+                    label="Email Address"
+                    name="customerEmail"
+                    value={customerEmail}
+                    onchange={handleCustomerInput}
+                    required>
+                </lightning-input>
+
+                <lightning-button
+                    label="Place Order"
+                    variant="brand"
+                    onclick={handleCheckout}
+                    disabled={isCartEmpty}>
+                </lightning-button>
+            </div>
+
+        </div>
+    </lightning-card>
+</template>

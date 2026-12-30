@@ -1,0 +1,89 @@
+<template>
+    <lightning-card title="E-Commerce Admin Dashboard" icon-name="standard:dashboard">
+
+        <div class="dashboard-container">
+
+            <div class="welcome-section">
+                <h1>Store Overview</h1>
+                <p>Monitor your store performance and orders.</p>
+            </div>
+
+            <div class="stats-grid">
+
+                <div class="stat-card">
+                    <div class="stat-icon">📦</div>
+                    <h3>Total Products</h3>
+                    <p class="stat-value">{totalProducts}</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">🛒</div>
+                    <h3>Total Orders</h3>
+                    <p class="stat-value">{totalOrders}</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">💰</div>
+                    <h3>Total Sales</h3>
+                    <p class="stat-value">₹{totalSales}</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">⏳</div>
+                    <h3>Pending Orders</h3>
+                    <p class="stat-value">{pendingOrders}</p>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon">⚠️</div>
+                    <h3>Low Stock Products</h3>
+                    <p class="stat-value">{lowStockProducts}</p>
+                </div>
+
+            </div>
+
+            <div class="recent-orders-section">
+                <h2>Recent Orders</h2>
+
+                <template if:true={hasRecentOrders}>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Order Number</th>
+                                    <th>Customer</th>
+                                    <th>Date</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <template for:each={recentOrders} for:item="order">
+                                    <tr key={order.Id}>
+                                        <td>{order.Name}</td>
+                                        <td>{order.Customer_Name__c}</td>
+                                        <td>{order.Order_Date__c}</td>
+                                        <td>₹{order.Total_Amount__c}</td>
+                                        <td>{order.Order_Status__c}</td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </template>
+
+                <template if:false={hasRecentOrders}>
+                    <p class="empty-message">No orders available yet.</p>
+                </template>
+
+            </div>
+
+            <template if:true={error}>
+                <p class="error-message">Dashboard data could not be loaded.</p>
+            </template>
+
+        </div>
+
+    </lightning-card>
+</template>
