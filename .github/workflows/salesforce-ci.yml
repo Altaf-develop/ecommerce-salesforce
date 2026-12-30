@@ -1,0 +1,47 @@
+
+name: Salesforce CI/CD
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  salesforce-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Install Salesforce CLI
+        run: npm install --global @salesforce/cli
+
+      - name: Authenticate Salesforce Org
+        env:
+          SF_AUTH_URL: ${{ secrets.SF_AUTH_URL }}
+        run: |
+          echo "$SF_AUTH_URL" > auth-url.txt
+          sf org login sfdx-url --sfdx-url-file auth-url.txt --alias BCAOrg --set-default
+          rm auth-url.txt
+
+      - name: Run Apex Tests
+        run: |
+          sf apex run test \
+            --class-names StoreProductControllerTest \
+            --class-names StoreOrderControllerTest \
+            --class-names StoreDashboardControllerTest \
+            --wait 10 \
+            --target-org BCAOrg
+
+      - name: Deploy Salesforce Metadata
+        run: |
+          sf project deploy start \
+            --source-dir force-app \
+            --target-org BCAOrg \
+            --test-level RunSpecifiedTests \
+            --tests StoreProductControllerTest \
+            --tests StoreOrderControllerTest \
+            --tests StoreDashboardControllerTest \
+            --wait 10
