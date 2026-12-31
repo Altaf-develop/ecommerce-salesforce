@@ -19,7 +19,7 @@ public with sharing class StoreDashboardController {
         AggregateResult[] salesResult = [
             SELECT SUM(Total_Amount__c) totalSales
             FROM Store_Order__c
-            WHERE Order_Status__c != 'Cancelled'
+            WHERE Order_Status__c NOT IN ('Cancelled', 'Refunded')
         ];
 
         Decimal totalSales = (Decimal) salesResult[0].get('totalSales');
@@ -54,5 +54,26 @@ public with sharing class StoreDashboardController {
             ORDER BY CreatedDate DESC
             LIMIT 5
         ];
+    }
+
+    @AuraEnabled
+    public static String advanceOrderStatus(Id orderId) {
+        Map<String, String> nextStatus = new Map<String, String>{
+            'Pending' => 'Confirmed',
+            'Confirmed' => 'Shipped',
+            'Shipped' => 'Delivered',
+            'Refund Requested' => 'Refunded'
+        };
+        Store_Order__c ord = [
+            SELECT Order_Status__c FROM Store_Order__c
+            WHERE Id = :orderId
+            FOR UPDATE
+        ];
+        if (!nextStatus.containsKey(ord.Order_Status__c)) {
+            throw new AuraHandledException('This order has no next step.');
+        }
+        ord.Order_Status__c = nextStatus.get(ord.Order_Status__c);
+        update ord;
+        return ord.Order_Status__c;
     }
 }

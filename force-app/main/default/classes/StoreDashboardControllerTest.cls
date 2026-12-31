@@ -65,4 +65,32 @@ private class StoreDashboardControllerTest {
             orders[0].Customer_Name__c
         );
     }
+
+    @IsTest
+    static void testAdvanceStatus() {
+        Store_Order__c ord = [SELECT Id FROM Store_Order__c LIMIT 1];
+        Assert.areEqual('Confirmed', StoreDashboardController.advanceOrderStatus(ord.Id));
+    }
+
+    @IsTest
+    static void testCancelledHasNoNextStep() {
+        Store_Order__c ord = [SELECT Id FROM Store_Order__c LIMIT 1];
+        ord.Order_Status__c = 'Cancelled';
+        update ord;
+        try {
+            StoreDashboardController.advanceOrderStatus(ord.Id);
+            Assert.fail('Expected an exception.');
+        } catch (AuraHandledException ex) {
+            Assert.isTrue(true);
+        }
+    }
+
+    @IsTest
+    static void testRefundedOrderLeavesSales() {
+        Store_Order__c ord = [SELECT Id FROM Store_Order__c LIMIT 1];
+        ord.Order_Status__c = 'Refund Requested';
+        update ord;
+        Assert.areEqual('Refunded', StoreDashboardController.advanceOrderStatus(ord.Id));
+        Assert.areEqual(0, StoreDashboardController.getDashboardStats().get('totalSales'));
+    }
 }

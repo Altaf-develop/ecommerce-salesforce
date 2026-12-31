@@ -2,6 +2,8 @@
 import { LightningElement, wire } from 'lwc';
 import LightningConfirm from 'lightning/confirm';
 import { refreshApex } from '@salesforce/apex';
+import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import advanceOrderStatus from '@salesforce/apex/StoreDashboardController.advanceOrderStatus';
 
 import getDashboardStats
     from '@salesforce/apex/StoreDashboardController.getDashboardStats';
@@ -70,7 +72,9 @@ export default class AdminDashboard extends LightningElement {
     }
 
     @wire(getDashboardStats)
-    wiredStats({ data, error }) {
+    wiredStats(result) {
+        this.statsResult = result;
+        const { data, error } = result;
         if (data) {
             this.totalProducts = data.totalProducts;
             this.totalOrders = data.totalOrders;
@@ -84,9 +88,20 @@ export default class AdminDashboard extends LightningElement {
     }
 
     @wire(getRecentOrders)
-    wiredOrders({ data, error }) {
+    wiredOrders(result) {
+        this.ordersResult = result;
+        const { data, error } = result;
         if (data) {
-            this.recentOrders = data;
+            const labels = {
+                'Pending': 'Confirm',
+                'Confirmed': 'Ship',
+                'Shipped': 'Deliver',
+                'Refund Requested': 'Approve Refund'
+            };
+            this.recentOrders = data.map(order => ({
+                ...order,
+                nextLabel: labels[order.Order_Status__c]
+            }));
         } else if (error) {
             this.error = error;
         }
@@ -110,6 +125,22 @@ export default class AdminDashboard extends LightningElement {
         } else if (error) {
             this.customerError =
                 error.body?.message || 'Unable to load customers.';
+        }
+    }
+
+    async handleAdvanceStatus(event) {
+        try {
+            await advanceOrderStatus({ orderId: event.target.dataset.id });
+            await Promise.all([
+                refreshApex(this.ordersResult),
+                refreshApex(this.statsResult)
+            ]);
+        } catch (error) {
+            this.dispatchEvent(new ShowToastEvent({
+                title: 'Status not updated',
+                message: error.body?.message || 'Please try again.',
+                variant: 'error'
+            }));
         }
     }
 
