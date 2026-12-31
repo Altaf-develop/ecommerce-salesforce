@@ -34,3 +34,12 @@ tbody tr:hover { background: #eff6ff; }
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
 @media (prefers-reduced-motion: reduce) { .stat-card { animation: none; } }
 @media (max-width: 600px) { .dashboard-container { padding: 12px; } }
+.admin-nav { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px; margin-bottom: 16px; background: #0b1f3a; border-radius: 12px; }
+.admin-nav button { border: 0; background: none; color: #fff; padding: 6px 14px; border-radius: 99px; cursor: pointer; }
+.admin-nav button:hover { background: #1d4ed8; }
+[data-section] { scroll-margin-top: 70px; }
+.stat-card:nth-child(2) { border-top: 4px solid #7c3aed; }
+.stat-card:nth-child(3) { border-top: 4px solid #16a34a; }
+.stat-card:nth-child(4) { border-top: 4px solid #f59e0b; }
+.stat-card:nth-child(5) { border-top: 4px solid #dc2626; }
+footer { padding: 20px; text-align: center; color: #cbd5e1; background: #0b1f3a; }

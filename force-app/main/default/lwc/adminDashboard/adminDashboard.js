@@ -144,6 +144,11 @@ export default class AdminDashboard extends LightningElement {
         }
     }
 
+    handleNav(event) {
+        const target = this.template.querySelector(`[data-section="${event.currentTarget.dataset.target}"]`);
+        target.scrollIntoView({ behavior: 'smooth' });
+    }
+
     handleCustomerInput(event) {
         const field = event.target.dataset.field;
 

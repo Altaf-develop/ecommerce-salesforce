@@ -10,3 +10,5 @@ h2 { font-size: 17px; font-weight: 700; color: #0f172a; margin-bottom: 14px; }
 .bar[data-status="Cancelled"] { background: #dc2626; }
 .bar[data-status^="Refund"] { background: #9333ea; }
 lightning-button { display: block; margin-bottom: 20px; text-align: right; }
+.bar { animation: grow .8s ease both; }
+@keyframes grow { from { width: 0; } }

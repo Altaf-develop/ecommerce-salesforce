@@ -10,7 +10,14 @@
                 <p>Monitor your store performance and orders.</p>
             </div>
 
-            <div class="stats-grid">
+            <nav class="admin-nav">
+  <button data-target="overview" onclick={handleNav}>Overview</button>
+  <button data-target="reports" onclick={handleNav}>Reports</button>
+  <button data-target="orders" onclick={handleNav}>Orders</button>
+  <button data-target="products" onclick={handleNav}>Products</button>
+  <button data-target="customers" onclick={handleNav}>Customers</button>
+</nav>
+<div class="stats-grid" data-section="overview">
                 <div class="stat-card">
                     <div class="stat-icon"><lightning-icon icon-name="standard:product" size="large"></lightning-icon></div>
                     <h3>Total Products</h3>
@@ -42,11 +49,11 @@
                 </div>
             </div>
 
-            <c-sales-report></c-sales-report>
+            <div data-section="reports"><h2><lightning-icon icon-name="utility:chart" size="x-small"></lightning-icon> Reports</h2><c-sales-report></c-sales-report></div>
 
             <!-- Recent Orders -->
             <div class="recent-orders-section">
-                <h2>Recent Orders</h2>
+                <h2 data-section="orders"><lightning-icon icon-name="utility:cart" size="x-small"></lightning-icon> Recent orders</h2>
 
                 <template if:true={hasRecentOrders}>
                     <div class="table-container">
@@ -91,11 +98,11 @@
                 </template>
             </div>
 
-            <c-inventory-manager></c-inventory-manager>
+            <div data-section="products"><c-inventory-manager></c-inventory-manager></div>
 
             <!-- Customer Management -->
             <div class="recent-orders-section customer-section">
-                <h2>Customer Management</h2>
+                <h2 data-section="customers"><lightning-icon icon-name="utility:people" size="x-small"></lightning-icon> Customers</h2>
                 <p>Manage your store customers and their information.</p>
 
                 <div class="customer-form">
@@ -210,5 +217,6 @@
             </template>
 
         </div>
+    <footer>ShopEase admin. Orders, stock and customers in one place.</footer>
     </lightning-card>
 </template>

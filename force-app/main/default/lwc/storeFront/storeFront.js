@@ -1,5 +1,6 @@
 
 import { LightningElement, wire } from 'lwc';
+import { refreshApex } from '@salesforce/apex';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import LightningConfirm from 'lightning/confirm';
 import PHOTOS from '@salesforce/resourceUrl/ProductPhotos';
@@ -44,12 +45,15 @@ export default class StoreFront extends LightningElement {
         searchKey: '$searchKey',
         category: '$selectedCategory'
     })
-    wiredProducts({ data, error }) {
+    wiredProducts(result) {
+        this.productResult = result;
+        const { data, error } = result;
         if (data) {
             this.products = data.map(product => ({
                 ...product,
                 Image_URL__c: (product.Image_URL__c || '').replace('/resource/ProductPhotos', PHOTOS),
-                outOfStock: product.Stock_Quantity__c <= 0
+                outOfStock: product.Stock_Quantity__c <= 0,
+                low: product.Stock_Quantity__c > 0 && product.Stock_Quantity__c <= 10
             }));
             this.error = undefined;
         } else if (error) {
@@ -125,6 +129,35 @@ export default class StoreFront extends LightningElement {
 
         this.trackedOrder = undefined;
         this.trackingError = '';
+    }
+
+    get chips() {
+        return this.categoryOptions.map(o => ({ ...o, css: o.value === this.selectedCategory ? 'chip active' : 'chip' }));
+    }
+
+    get cartLines() {
+        return this.cart.map(i => ({ ...i, total: i.Price__c * i.quantity }));
+    }
+
+    handleChip(event) {
+        this.selectedCategory = event.currentTarget.dataset.value || '';
+    }
+
+    handleNav(event) {
+        const target = this.template.querySelector(`[data-section="${event.currentTarget.dataset.target}"]`);
+        target.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    handleQty(event) {
+        const { id, delta } = event.currentTarget.dataset;
+        this.cart = this.cart
+            .map(i => i.Id === id ? { ...i, quantity: Math.min(i.quantity + Number(delta), i.Stock_Quantity__c) } : i)
+            .filter(i => i.quantity > 0);
+    }
+
+    handleRemove(event) {
+        const id = event.currentTarget.dataset.id;
+        this.cart = this.cart.filter(i => i.Id !== id);
     }
 
     get cartCount() {
@@ -215,6 +248,7 @@ export default class StoreFront extends LightningElement {
             this.trackingError = '';
 
             this.cart = [];
+            refreshApex(this.productResult);
             this.customerName = '';
             this.customerEmail = '';
 

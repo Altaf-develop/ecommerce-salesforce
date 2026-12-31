@@ -1,158 +1,91 @@
-
 <template>
-    <lightning-card title="E-Commerce Store" icon-name="utility:shopping_bag">
-        <div class="hero-banner"><h1>Shop Smart, Live Better</h1><p>Electronics, Fashion, Books and more</p></div>
-        <div class="store-container">
-
-            <div class="filters">
-                <lightning-input
-                    type="search"
-                    label="Search Products"
-                    placeholder="Search by product name..."
-                    value={searchKey}
-                    onchange={handleSearch}>
-                </lightning-input>
-
-                <lightning-combobox
-                    label="Category"
-                    value={selectedCategory}
-                    options={categoryOptions}
-                    onchange={handleCategory}>
-                </lightning-combobox>
+  <div class="shop">
+    <nav class="nav">
+      <span class="brand"><lightning-icon icon-name="utility:cart" variant="inverse" size="small"></lightning-icon> ShopEase</span>
+      <div class="links">
+        <button data-target="products" onclick={handleNav}>Products</button>
+        <button data-target="track" onclick={handleNav}>Track order</button>
+        <button class="bag" data-target="cart" onclick={handleNav}>Cart <b>{cartCount}</b></button>
+      </div>
+    </nav>
+    <header class="hero">
+      <h1>Everyday things, ready to order</h1>
+      <p>Electronics, fashion, books, home and sports in one place.</p>
+      <button data-target="products" onclick={handleNav}>Shop now</button>
+    </header>
+    <ul class="perks">
+      <li><lightning-icon icon-name="utility:package" size="small"></lightning-icon> Track every order</li>
+      <li><lightning-icon icon-name="utility:undo" size="small"></lightning-icon> Cancel pending orders</li>
+      <li><lightning-icon icon-name="utility:money" size="small"></lightning-icon> Refund requests after delivery</li>
+    </ul>
+    <section data-section="products">
+      <lightning-input type="search" label="Search products" value={searchKey} onchange={handleSearch}></lightning-input>
+      <div class="chips">
+        <template for:each={chips} for:item="chip">
+          <button key={chip.label} class={chip.css} data-value={chip.value} onclick={handleChip}>{chip.label}</button>
+        </template>
+      </div>
+      <div class="grid">
+        <template for:each={products} for:item="product">
+          <article class="card" key={product.Id}>
+            <div class="photo">
+              <img src={product.Image_URL__c} alt={product.Name}/>
+              <template if:true={product.low}><span class="tag">Only {product.Stock_Quantity__c} left</span></template>
+              <template if:true={product.outOfStock}><span class="tag">Sold out</span></template>
             </div>
-
-            <template if:true={products}>
-                <div class="product-grid">
-                    <template for:each={products} for:item="product">
-                        <div class="product-card" key={product.Id}>
-                            <img src={product.Image_URL__c}
-                                alt={product.Name}
-                                class="product-image"/>
-
-                            <h2>{product.Name}</h2>
-                            <p>{product.Category__c}</p>
-                            <h3>₹{product.Price__c}</h3>
-                            <p>Stock: {product.Stock_Quantity__c}</p>
-
-                            <lightning-button
-                                label="Add to Cart"
-                                variant="brand"
-                                data-id={product.Id}
-                                onclick={handleAddToCart}
-                                disabled={product.outOfStock}>
-                            </lightning-button>
-                        </div>
-                    </template>
-                </div>
-            </template>
-
-            <template if:true={error}>
-                <p class="error-message">Unable to load products.</p>
-            </template>
-
-            <div class="cart-section cart-box">
-                <h2>Shopping Cart</h2>
-                <p>Total Items: {cartCount}</p>
-                <p>Cart Total: ₹{cartTotal}</p>
-
-                <template for:each={cart} for:item="item">
-                    <div key={item.Id} class="cart-item">
-                        <span>{item.Name}</span>
-                        <span>Qty: {item.quantity}</span>
-                        <span>₹{item.Price__c}</span>
-                    </div>
-                </template>
-            </div>
-
-            <div class="checkout-section">
-                <h2>Checkout</h2>
-
-                <lightning-input
-                    label="Customer Name"
-                    name="customerName"
-                    value={customerName}
-                    onchange={handleCustomerInput}
-                    required>
-                </lightning-input>
-
-                <lightning-input
-                    type="email"
-                    label="Email Address"
-                    name="customerEmail"
-                    value={customerEmail}
-                    onchange={handleCustomerInput}
-                    required>
-                </lightning-input>
-
-                <lightning-button
-                    label="Place Order"
-                    variant="brand"
-                    onclick={handleCheckout}
-                    disabled={isCartEmpty}>
-                </lightning-button>
-            </div>
-
-            <div class="tracking-section">
-                <h2>Track Your Order</h2>
-                <p>Enter your order number and registered email.</p>
-
-                <lightning-input
-                    label="Order Number"
-                    name="orderNumber"
-                    placeholder="Example: ORD-00001"
-                    value={orderNumber}
-                    onchange={handleTrackingInput}
-                    required>
-                </lightning-input>
-
-                <lightning-input
-                    type="email"
-                    label="Registered Email"
-                    name="trackingEmail"
-                    value={trackingEmail}
-                    onchange={handleTrackingInput}
-                    required>
-                </lightning-input>
-
-                <lightning-button
-                    label="Track Order"
-                    variant="brand"
-                    onclick={handleTrackOrder}
-                    disabled={isTracking}>
-                </lightning-button>
-
-                <template if:true={trackingError}>
-                    <p class="error-message">{trackingError}</p>
-                </template>
-
-                <template if:true={trackedOrder}>
-                    <div class="tracking-result">
-                        <h3>Order Details</h3>
-                        <p>Order Number: {trackedOrder.Name}</p>
-                        <p>Customer: {trackedOrder.Customer_Name__c}</p>
-                        <p>Order Date: {trackedOrder.Order_Date__c}</p>
-                        <p>Total Amount: ₹{trackedOrder.Total_Amount__c}</p>
-                        <p>Order Status: {trackedOrder.Order_Status__c}</p>
-
-                        <template if:true={canRequestRefund}>
-                            <lightning-button
-                                label="Request Refund"
-                                onclick={handleRequestRefund}>
-                            </lightning-button>
-                        </template>
-
-                        <template if:true={canCancelOrder}>
-                            <lightning-button
-                                label="Cancel Order"
-                                variant="destructive"
-                                onclick={handleCancelOrder}
-                                disabled={isCancelling}>
-                            </lightning-button>
-                        </template>
-                    </div>
-                </template>
-            </div>
-
+            <small>{product.Category__c}</small>
+            <h3>{product.Name}</h3>
+            <p class="price">₹{product.Price__c}</p>
+            <lightning-button label="Add to cart" icon-name="utility:add" variant="brand" data-id={product.Id} onclick={handleAddToCart} disabled={product.outOfStock}></lightning-button>
+          </article>
+        </template>
+      </div>
+      <template if:true={error}><p class="error">Products could not load. Refresh the page.</p></template>
+    </section>
+    <div class="columns">
+      <section class="panel" data-section="cart">
+        <h2>Your cart ({cartCount})</h2>
+        <template if:false={cart.length}><p>Your cart is empty. Add a product to start.</p></template>
+        <template for:each={cartLines} for:item="item">
+          <div key={item.Id} class="line">
+            <img src={item.Image_URL__c} alt={item.Name}/>
+            <span>{item.Name}<br/><b>₹{item.total}</b></span>
+            <span class="qty">
+              <button data-id={item.Id} data-delta="-1" onclick={handleQty} aria-label="Decrease">-</button>
+              {item.quantity}
+              <button data-id={item.Id} data-delta="1" onclick={handleQty} aria-label="Increase">+</button>
+              <lightning-button-icon icon-name="utility:delete" alternative-text="Remove" data-id={item.Id} onclick={handleRemove}></lightning-button-icon>
+            </span>
+          </div>
+        </template>
+        <p class="total">Total: ₹{cartTotal}</p>
+      </section>
+      <section class="panel checkout-section">
+        <h2>Checkout</h2>
+        <lightning-input label="Customer Name" name="customerName" value={customerName} onchange={handleCustomerInput} required></lightning-input>
+        <lightning-input type="email" label="Email Address" name="customerEmail" value={customerEmail} onchange={handleCustomerInput} required></lightning-input>
+        <lightning-button label="Place order" variant="brand" onclick={handleCheckout} disabled={isCartEmpty}></lightning-button>
+      </section>
+    </div>
+    <section class="panel tracking-section" data-section="track">
+      <h2>Track your order</h2>
+      <lightning-input label="Order Number" name="orderNumber" placeholder="ORD-00001" value={orderNumber} onchange={handleTrackingInput} required></lightning-input>
+      <lightning-input type="email" label="Registered Email" name="trackingEmail" value={trackingEmail} onchange={handleTrackingInput} required></lightning-input>
+      <lightning-button label="Track order" variant="brand" onclick={handleTrackOrder} disabled={isTracking}></lightning-button>
+      <template if:true={trackingError}><p class="error">{trackingError}</p></template>
+      <template if:true={trackedOrder}>
+        <div class="result">
+          <h3>{trackedOrder.Name}: {trackedOrder.Order_Status__c}</h3>
+          <p>{trackedOrder.Customer_Name__c}, {trackedOrder.Order_Date__c}, ₹{trackedOrder.Total_Amount__c}</p>
+          <template if:true={canRequestRefund}><lightning-button label="Request Refund" onclick={handleRequestRefund}></lightning-button></template>
+          <template if:true={canCancelOrder}><lightning-button label="Cancel Order" variant="destructive" onclick={handleCancelOrder} disabled={isCancelling}></lightning-button></template>
         </div>
-    </lightning-card>
+      </template>
+    </section>
+    <footer>
+      <div><h4>ShopEase</h4><p>A demo store built on Salesforce. No real payment is taken.</p></div>
+      <div><h4>Shop</h4><button data-target="products" onclick={handleNav}>All products</button><button data-target="cart" onclick={handleNav}>Your cart</button></div>
+      <div><h4>Help</h4><button data-target="track" onclick={handleNav}>Track, cancel or refund</button></div>
+    </footer>
+  </div>
 </template>
