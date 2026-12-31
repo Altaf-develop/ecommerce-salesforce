@@ -34,5 +34,5 @@ jobs:
             --tests StoreProductControllerTest \
             --tests StoreOrderControllerTest \
             --tests StoreDashboardControllerTest \
-            --tests CustomerControllerTest --tests StoreOrderTriggerTest \
+            --tests CustomerControllerTest --tests StoreOrderTriggerTest --tests InventoryControllerTest \
             --wait 10
