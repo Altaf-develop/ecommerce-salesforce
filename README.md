@@ -7,6 +7,8 @@ A store and admin application built on Salesforce with Apex and Lightning Web Co
 - Shopping cart and checkout
 - Order tracking by order number and email
 - Cancellation of pending orders, with stock restored
+- Refund request for delivered orders
+- Apex trigger with handler: blocks negative totals and reopening cancelled orders
 - Customer management (add, edit, delete), with orders linked by email
 - Admin dashboard: products, orders, sales, pending orders, low stock
 
@@ -27,9 +29,9 @@ Salesforce CLI, GitHub Actions
 Then open the Store Front and Admin Dashboard tabs. Add product records to see the catalogue.
 
 ## CI/CD
-Every push to main deploys force-app and runs 4 Apex test classes (17 tests).
+Every push to main deploys force-app and runs 5 Apex test classes (22 tests).
 The org auth URL is stored in the GitHub secret SF_AUTH_URL.
 
 ## Future Improvements
-Refund requests, Apex trigger with handler, Flow automation,
+Refund approval, Flow automation,
 product and order management from the dashboard.
