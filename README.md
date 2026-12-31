@@ -1,20 +1,19 @@
 # E-Commerce Order Management System (Salesforce)
 
-A store and admin application built on Salesforce with Apex and Lightning Web Components.
+A store and admin application built with Apex, Lightning Web Components and Flow.
 
 ## Features
 - Product catalogue with images, price, stock, search and category filter
 - Shopping cart and checkout
-- Order tracking by order number and email
-- Cancellation of pending orders, with stock restored
-- Refund request for delivered orders
-- Apex trigger with handler: blocks negative totals and reopening cancelled orders
-- Customer management (add, edit, delete), with orders linked by email
-- Admin dashboard: products, orders, sales, pending orders, low stock
+- Order tracking, cancellation with stock restore, and refund requests
+- Customer management, with orders linked by email
+- Admin dashboard: sales summary, order status updates, refund approval,
+  product and inventory management
+- Flow that creates a review Task when a refund is requested
 
 ## Tech Stack
-Apex, SOQL, LWC, Custom Objects, Permission Set, Apex Tests,
-Salesforce CLI, GitHub Actions
+Apex, Trigger with handler, SOQL, LWC, Record-Triggered Flow, Custom Objects,
+Permission Set, Salesforce CLI, GitHub Actions
 
 ## Data Model
 - Customer__c
@@ -26,12 +25,12 @@ Salesforce CLI, GitHub Actions
     sf project deploy start --source-dir force-app --target-org <alias>
     sf org assign permset --name Ecommerce_Admin --target-org <alias>
 
-Then open the Store Front and Admin Dashboard tabs. Add product records to see the catalogue.
+Then open the Store Front and Admin Dashboard tabs and add products.
 
 ## CI/CD
-Every push to main deploys force-app and runs 5 Apex test classes (22 tests).
+Every push to main deploys force-app and runs 6 Apex test classes (26 tests).
 The org auth URL is stored in the GitHub secret SF_AUTH_URL.
 
-## Future Improvements
-Refund approval, Flow automation,
-product and order management from the dashboard.
+## Scope and Future Improvements
+This is an internal Lightning app for logged-in users. Possible next steps:
+public Experience Cloud site, payment gateway and email notifications.
