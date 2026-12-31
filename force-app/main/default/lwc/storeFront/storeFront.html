@@ -1,4 +1,4 @@
-﻿
+
 <template>
     <lightning-card title="E-Commerce Store" icon-name="utility:shopping_bag">
         <div class="store-container">
@@ -137,6 +137,13 @@
                         <p>Order Date: {trackedOrder.Order_Date__c}</p>
                         <p>Total Amount: ₹{trackedOrder.Total_Amount__c}</p>
                         <p>Order Status: {trackedOrder.Order_Status__c}</p>
+
+                        <template if:true={canRequestRefund}>
+                            <lightning-button
+                                label="Request Refund"
+                                onclick={handleRequestRefund}>
+                            </lightning-button>
+                        </template>
 
                         <template if:true={canCancelOrder}>
                             <lightning-button

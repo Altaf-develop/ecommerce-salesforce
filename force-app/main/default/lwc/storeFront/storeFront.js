@@ -1,7 +1,8 @@
-﻿
+
 import { LightningElement, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import LightningConfirm from 'lightning/confirm';
+import requestRefund from '@salesforce/apex/StoreOrderController.requestRefund';
 
 import getProducts from '@salesforce/apex/StoreProductController.getProducts';
 import placeOrder from '@salesforce/apex/StoreOrderController.placeOrder';
@@ -141,6 +142,23 @@ export default class StoreFront extends LightningElement {
 
     get isCartEmpty() {
         return this.cart.length === 0 || this.isLoading;
+    }
+
+    get canRequestRefund() {
+        return this.trackedOrder &&
+            this.trackedOrder.Order_Status__c === 'Delivered';
+    }
+
+    async handleRequestRefund() {
+        try {
+            this.trackedOrder = await requestRefund({
+                orderNumber: this.orderNumber.trim(),
+                customerEmail: this.trackingEmail.trim()
+            });
+            this.showMessage('Refund Requested', 'Your request has been submitted.', 'success');
+        } catch (error) {
+            this.trackingError = error.body?.message || 'Unable to request refund.';
+        }
     }
 
     get canCancelOrder() {

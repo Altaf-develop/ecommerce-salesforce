@@ -190,4 +190,27 @@ private class StoreOrderControllerTest {
 
         System.assertEquals('altaf@example.com', savedOrder.Customer__r.Email__c);
     }
+
+    @IsTest
+    static void testRefundForDeliveredOrder() {
+        String orderNumber = createTestOrder();
+        Store_Order__c ord = [SELECT Id FROM Store_Order__c WHERE Name = :orderNumber];
+        ord.Order_Status__c = 'Delivered';
+        update ord;
+
+        Store_Order__c result = StoreOrderController.requestRefund(orderNumber, 'altaf@example.com');
+
+        System.assertEquals('Refund Requested', result.Order_Status__c);
+    }
+
+    @IsTest
+    static void testRefundRejectedForPendingOrder() {
+        String orderNumber = createTestOrder();
+        try {
+            StoreOrderController.requestRefund(orderNumber, 'altaf@example.com');
+            System.assert(false, 'Expected an exception.');
+        } catch (AuraHandledException ex) {
+            System.assert(true);
+        }
+    }
 }

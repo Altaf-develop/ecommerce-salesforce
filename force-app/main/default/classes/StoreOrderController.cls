@@ -262,4 +262,21 @@ public with sharing class StoreOrderController {
             WHERE Id = :orderRecord.Id
         ];
     }
+
+    @AuraEnabled
+    public static Store_Order__c requestRefund(String orderNumber, String customerEmail) {
+        Store_Order__c found = trackOrder(orderNumber, customerEmail);
+        Store_Order__c orderRecord = [
+            SELECT Name, Customer_Name__c, Order_Date__c, Total_Amount__c, Order_Status__c
+            FROM Store_Order__c
+            WHERE Id = :found.Id
+            FOR UPDATE
+        ];
+        if (orderRecord.Order_Status__c != 'Delivered') {
+            throw new AuraHandledException('Refund can be requested only for Delivered orders.');
+        }
+        orderRecord.Order_Status__c = 'Refund Requested';
+        update orderRecord;
+        return orderRecord;
+    }
 }
