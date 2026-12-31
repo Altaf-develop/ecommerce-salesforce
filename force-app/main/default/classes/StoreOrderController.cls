@@ -1,5 +1,5 @@
 
-public with sharing class StoreOrderController {
+public without sharing class StoreOrderController {
 
     @AuraEnabled
     public static String placeOrder(
@@ -63,7 +63,7 @@ public with sharing class StoreOrderController {
             SELECT Id, Name, Price__c, Stock_Quantity__c, Active__c
             FROM Store_Product__c
             WHERE Id IN :quantities.keySet()
-            FOR UPDATE
+            WITH SYSTEM_MODE FOR UPDATE
         ];
 
         if (products.size() != quantities.size()) {
@@ -113,7 +113,7 @@ public with sharing class StoreOrderController {
         List<Customer__c> matches = [
             SELECT Id FROM Customer__c
             WHERE Email__c = :customerEmail.trim()
-            LIMIT 1
+            WITH SYSTEM_MODE LIMIT 1
         ];
         Customer__c customer;
 
@@ -122,26 +122,26 @@ public with sharing class StoreOrderController {
                 Name = customerName.trim(),
                 Email__c = customerEmail.trim()
             );
-            insert customer;
+            insert as system customer;
         } else {
             customer = matches[0];
         }
 
         orderRecord.Customer__c = customer.Id;
-        insert orderRecord;
+        insert as system orderRecord;
 
         for (Store_Order_Item__c item : orderItems) {
             item.Order__c = orderRecord.Id;
         }
 
-        insert orderItems;
-        update products;
+        insert as system orderItems;
+        update as system products;
 
         Store_Order__c savedOrder = [
             SELECT Name
             FROM Store_Order__c
             WHERE Id = :orderRecord.Id
-            LIMIT 1
+            WITH SYSTEM_MODE LIMIT 1
         ];
 
         return savedOrder.Name;
@@ -165,7 +165,7 @@ public with sharing class StoreOrderController {
             FROM Store_Order__c
             WHERE Name = :orderNumber.trim()
             AND Customer_Email__c = :customerEmail.trim()
-            LIMIT 1
+            WITH SYSTEM_MODE LIMIT 1
         ];
 
         if (orders.isEmpty()) {
@@ -194,7 +194,7 @@ public with sharing class StoreOrderController {
             FROM Store_Order__c
             WHERE Name = :orderNumber.trim()
             AND Customer_Email__c = :customerEmail.trim()
-            LIMIT 1
+            WITH SYSTEM_MODE LIMIT 1
             FOR UPDATE
         ];
 
@@ -214,7 +214,7 @@ public with sharing class StoreOrderController {
             SELECT Product__c, Quantity__c
             FROM Store_Order_Item__c
             WHERE Order__c = :orderRecord.Id
-        ];
+        WITH SYSTEM_MODE ];
 
         Map<Id, Decimal> restoreQuantities = new Map<Id, Decimal>();
 
@@ -238,7 +238,7 @@ public with sharing class StoreOrderController {
                 SELECT Id, Stock_Quantity__c
                 FROM Store_Product__c
                 WHERE Id IN :restoreQuantities.keySet()
-                FOR UPDATE
+                WITH SYSTEM_MODE FOR UPDATE
             ];
 
             for (Store_Product__c product : products) {
@@ -249,18 +249,18 @@ public with sharing class StoreOrderController {
                     currentStock + restoreQuantities.get(product.Id);
             }
 
-            update products;
+            update as system products;
         }
 
         orderRecord.Order_Status__c = 'Cancelled';
-        update orderRecord;
+        update as system orderRecord;
 
         return [
             SELECT Name, Customer_Name__c, Order_Date__c,
                    Total_Amount__c, Order_Status__c
             FROM Store_Order__c
             WHERE Id = :orderRecord.Id
-        ];
+        WITH SYSTEM_MODE ];
     }
 
     @AuraEnabled
@@ -270,13 +270,13 @@ public with sharing class StoreOrderController {
             SELECT Name, Customer_Name__c, Order_Date__c, Total_Amount__c, Order_Status__c
             FROM Store_Order__c
             WHERE Id = :found.Id
-            FOR UPDATE
+            WITH SYSTEM_MODE FOR UPDATE
         ];
         if (orderRecord.Order_Status__c != 'Delivered') {
             throw new AuraHandledException('Refund can be requested only for Delivered orders.');
         }
         orderRecord.Order_Status__c = 'Refund Requested';
-        update orderRecord;
+        update as system orderRecord;
         return orderRecord;
     }
 }

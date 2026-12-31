@@ -2,6 +2,7 @@
 import { LightningElement, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
 import LightningConfirm from 'lightning/confirm';
+import PHOTOS from '@salesforce/resourceUrl/ProductPhotos';
 import requestRefund from '@salesforce/apex/StoreOrderController.requestRefund';
 
 import getProducts from '@salesforce/apex/StoreProductController.getProducts';
@@ -47,6 +48,7 @@ export default class StoreFront extends LightningElement {
         if (data) {
             this.products = data.map(product => ({
                 ...product,
+                Image_URL__c: (product.Image_URL__c || '').replace('/resource/ProductPhotos', PHOTOS),
                 outOfStock: product.Stock_Quantity__c <= 0
             }));
             this.error = undefined;

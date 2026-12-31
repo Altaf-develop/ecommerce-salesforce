@@ -28,9 +28,9 @@ Permission Set, Salesforce CLI, GitHub Actions
 Then open the Store Front and Admin Dashboard tabs and add products.
 
 ## CI/CD
-Every push to main deploys force-app and runs 6 Apex test classes (26 tests).
+Every push to main deploys force-app and runs 7 Apex test classes (28 tests).
 The org auth URL is stored in the GitHub secret SF_AUTH_URL.
 
 ## Scope and Future Improvements
-This is an internal Lightning app for logged-in users. Possible next steps:
-public Experience Cloud site, payment gateway and email notifications.
+The Store Front also runs as a public Experience Cloud site (guest access only to the store's Apex classes). The Admin Dashboard stays internal. The site is configured in the org and is not part of this repository. Possible next steps: payment gateway, email notifications and stronger order tracking security.
+

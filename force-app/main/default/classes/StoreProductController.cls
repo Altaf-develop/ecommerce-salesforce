@@ -1,4 +1,4 @@
-public with sharing class StoreProductController {
+public without sharing class StoreProductController {
 
     @AuraEnabled(cacheable=true)
     public static List<Store_Product__c> getProducts(
@@ -14,7 +14,7 @@ public with sharing class StoreProductController {
                 FROM Store_Product__c
                 WHERE Active__c = true
                 AND Name LIKE :searchTerm
-                ORDER BY Name
+                WITH SYSTEM_MODE ORDER BY Name
                 LIMIT 100
             ];
         }
@@ -26,7 +26,7 @@ public with sharing class StoreProductController {
             WHERE Active__c = true
             AND Name LIKE :searchTerm
             AND Category__c = :category
-            ORDER BY Name
+            WITH SYSTEM_MODE ORDER BY Name
             LIMIT 100
         ];
     }
