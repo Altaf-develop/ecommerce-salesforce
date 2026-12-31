@@ -1,14 +1,166 @@
-.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 12px; }
-.card { padding: 22px; background: #fff; border: 1px solid #e2e8f0; border-radius: 18px; }
-h2 { font-size: 17px; font-weight: 700; color: #0f172a; margin-bottom: 14px; }
-.row { display: grid; grid-template-columns: 120px 1fr 60px; align-items: center; gap: 10px; margin: 12px 0; }
-.row strong { text-align: right; }
-.track { height: 12px; background: #f1f5f9; border-radius: 999px; }
-.bar { height: 12px; border-radius: 999px; background: #2563eb; transition: width .5s; }
-.bar[data-status="Pending"] { background: #f59e0b; }
-.bar[data-status="Delivered"] { background: #16a34a; }
-.bar[data-status="Cancelled"] { background: #dc2626; }
-.bar[data-status^="Refund"] { background: #9333ea; }
-lightning-button { display: block; margin-bottom: 20px; text-align: right; }
-.bar { animation: grow .8s ease both; }
-@keyframes grow { from { width: 0; } }
+﻿.report-section {
+    margin: 24px 0;
+}
+
+.report-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.eyebrow {
+    color: #2563eb;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin-bottom: 7px;
+}
+
+.report-header h2 {
+    color: #0f172a;
+    font-size: 22px;
+    font-weight: 750;
+    margin: 0 0 6px;
+}
+
+.report-header p,
+.card-heading p {
+    color: #64748b;
+    font-size: 13px;
+    margin: 0;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.card {
+    min-width: 0;
+    padding: 22px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 16px;
+    box-shadow: 0 5px 18px rgba(15, 23, 42, 0.035);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 9px 24px rgba(15, 23, 42, 0.07);
+}
+
+.card-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 17px;
+    border-bottom: 1px solid #edf1f6;
+}
+
+.chart-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    background: #eff6ff;
+    border-radius: 11px;
+}
+
+.card-heading h3 {
+    color: #172554;
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 4px;
+}
+
+.chart-content {
+    padding-top: 8px;
+}
+
+.data-row {
+    margin: 17px 0;
+}
+
+.row-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.category-name {
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.value {
+    color: #0f172a;
+    font-size: 13px;
+    font-weight: 750;
+    font-variant-numeric: tabular-nums;
+}
+
+.track {
+    height: 9px;
+    overflow: hidden;
+    background: #edf2f7;
+    border-radius: 20px;
+}
+
+.bar {
+    height: 100%;
+    min-width: 3px;
+    border-radius: 20px;
+    background: #2563eb;
+    transition: width 0.5s ease;
+    animation: grow 0.8s ease both;
+}
+
+.bar[data-status="Pending"] {
+    background: #f59e0b;
+}
+
+.bar[data-status="Delivered"] {
+    background: #16a34a;
+}
+
+.bar[data-status="Cancelled"] {
+    background: #dc2626;
+}
+
+.bar[data-status="Refunded"],
+.bar[data-status^="Refund"] {
+    background: #9333ea;
+}
+
+@keyframes grow {
+    from {
+        opacity: 0.4;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@media (max-width: 760px) {
+    .grid {
+        grid-template-columns: 1fr;
+    }
+
+    .report-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .card {
+        padding: 17px;
+    }
+}

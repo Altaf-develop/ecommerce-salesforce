@@ -1,59 +1,167 @@
-
 <template>
-    <lightning-card title="E-Commerce Admin Dashboard" icon-name="standard:dashboard">
+    <div class="admin-layout">
 
-        <div class="dashboard-container">
-
-            <!-- Store Overview -->
-            <div class="welcome-section">
-                <h1>Store Overview</h1>
-                <p>Monitor your store performance and orders.</p>
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-logo">S</div>
+                <div>
+                    <h2>ShopEase</h2>
+                    <span>ADMIN PANEL</span>
+                </div>
             </div>
 
-            <nav class="admin-nav">
-  <button data-target="overview" onclick={handleNav}>Overview</button>
-  <button data-target="reports" onclick={handleNav}>Reports</button>
-  <button data-target="orders" onclick={handleNav}>Orders</button>
-  <button data-target="products" onclick={handleNav}>Products</button>
-  <button data-target="customers" onclick={handleNav}>Customers</button>
-</nav>
-<div class="stats-grid" data-section="overview">
-                <div class="stat-card">
-                    <div class="stat-icon"><lightning-icon icon-name="standard:product" size="large"></lightning-icon></div>
-                    <h3>Total Products</h3>
+            <div class="nav-label">MAIN MENU</div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-target="overview" onclick={handleNav}>
+                    <lightning-icon icon-name="utility:dashboard" size="small"></lightning-icon>
+                    <span>Overview</span>
+                </button>
+
+                <button class="nav-item" data-target="reports" onclick={handleNav}>
+                    <lightning-icon icon-name="utility:chart" size="small"></lightning-icon>
+                    <span>Analytics & Reports</span>
+                </button>
+
+                <button class="nav-item" data-target="orders" onclick={handleNav}>
+                    <lightning-icon icon-name="utility:orders" size="small"></lightning-icon>
+                    <span>Orders</span>
+                </button>
+
+                <button class="nav-item" data-target="products" onclick={handleNav}>
+                    <lightning-icon icon-name="utility:product" size="small"></lightning-icon>
+                    <span>Products & Stock</span>
+                </button>
+
+                <button class="nav-item" data-target="customers" onclick={handleNav}>
+                    <lightning-icon icon-name="utility:people" size="small"></lightning-icon>
+                    <span>Customers</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="sidebar-help">
+                    <lightning-icon icon-name="utility:info" size="small"></lightning-icon>
+                    <div>
+                        <strong>Store Management</strong>
+                        <p>Manage your business in one place.</p>
+                    </div>
+                </div>
+                <p class="sidebar-copy">ShopEase © 2026</p>
+            </div>
+        </aside>
+
+        <main class="dashboard-main">
+
+            <header class="topbar">
+                <div>
+                    <p class="eyebrow">BUSINESS MANAGEMENT</p>
+                    <h1>Dashboard Overview</h1>
+                    <p class="topbar-subtitle">Monitor your store performance and operations.</p>
+                </div>
+                <div class="admin-tag">
+                    <lightning-icon icon-name="utility:shield" size="small"></lightning-icon>
+                    <span>Administrator</span>
+                </div>
+            </header>
+
+            <section class="welcome-section" data-section="overview">
+                <div>
+                    <span class="welcome-label">YOUR STORE AT A GLANCE</span>
+                    <h2>Welcome to ShopEase</h2>
+                    <p>Manage products, orders, customers and sales from one dashboard.</p>
+                </div>
+                <div class="welcome-icon">
+                    <lightning-icon icon-name="standard:store" size="large"></lightning-icon>
+                </div>
+            </section>
+
+            <section class="stats-grid">
+
+                <article class="stat-card products-card">
+                    <div class="stat-top">
+                        <span>Total Products</span>
+                        <div class="stat-icon purple">
+                            <lightning-icon icon-name="standard:product" size="medium"></lightning-icon>
+                        </div>
+                    </div>
                     <p class="stat-value">{totalProducts}</p>
-                </div>
+                    <span class="stat-caption">Products in your catalogue</span>
+                </article>
 
-                <div class="stat-card">
-                    <div class="stat-icon"><lightning-icon icon-name="standard:orders" size="large"></lightning-icon></div>
-                    <h3>Total Orders</h3>
+                <article class="stat-card orders-card">
+                    <div class="stat-top">
+                        <span>Total Orders</span>
+                        <div class="stat-icon blue">
+                            <lightning-icon icon-name="standard:orders" size="medium"></lightning-icon>
+                        </div>
+                    </div>
                     <p class="stat-value">{totalOrders}</p>
-                </div>
+                    <span class="stat-caption">Orders received</span>
+                </article>
 
-                <div class="stat-card">
-                    <div class="stat-icon"><lightning-icon icon-name="standard:currency" size="large"></lightning-icon></div>
-                    <h3>Total Sales</h3>
+                <article class="stat-card sales-card">
+                    <div class="stat-top">
+                        <span>Total Sales</span>
+                        <div class="stat-icon green">
+                            <lightning-icon icon-name="standard:currency" size="medium"></lightning-icon>
+                        </div>
+                    </div>
                     <p class="stat-value">₹{totalSales}</p>
-                </div>
+                    <span class="stat-caption">Recorded sales value</span>
+                </article>
 
-                <div class="stat-card">
-                    <div class="stat-icon"><lightning-icon icon-name="standard:date_time" size="large"></lightning-icon></div>
-                    <h3>Pending Orders</h3>
+                <article class="stat-card pending-card">
+                    <div class="stat-top">
+                        <span>Pending Orders</span>
+                        <div class="stat-icon orange">
+                            <lightning-icon icon-name="standard:date_time" size="medium"></lightning-icon>
+                        </div>
+                    </div>
                     <p class="stat-value">{pendingOrders}</p>
-                </div>
+                    <span class="stat-caption">Awaiting processing</span>
+                </article>
 
-                <div class="stat-card">
-                    <div class="stat-icon"><lightning-icon icon-name="standard:incident" size="large"></lightning-icon></div>
-                    <h3>Low Stock Products</h3>
+                <article class="stat-card stock-card">
+                    <div class="stat-top">
+                        <span>Low Stock Products</span>
+                        <div class="stat-icon red">
+                            <lightning-icon icon-name="standard:incident" size="medium"></lightning-icon>
+                        </div>
+                    </div>
                     <p class="stat-value">{lowStockProducts}</p>
+                    <span class="stat-caption">Inventory attention needed</span>
+                </article>
+
+            </section>
+
+            <section class="content-section reports-section" data-section="reports">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">BUSINESS INSIGHTS</span>
+                        <h2>Sales & Analytics</h2>
+                        <p>Understand your store performance through reports.</p>
+                    </div>
+                    <div class="heading-icon">
+                        <lightning-icon icon-name="utility:chart" size="medium"></lightning-icon>
+                    </div>
                 </div>
-            </div>
+                <div class="report-content">
+                    <c-sales-report></c-sales-report>
+                </div>
+            </section>
 
-            <div data-section="reports"><h2><lightning-icon icon-name="utility:chart" size="x-small"></lightning-icon> Reports</h2><c-sales-report></c-sales-report></div>
-
-            <!-- Recent Orders -->
-            <div class="recent-orders-section">
-                <h2 data-section="orders"><lightning-icon icon-name="utility:cart" size="x-small"></lightning-icon> Recent orders</h2>
+            <section class="content-section" data-section="orders">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">ORDER MANAGEMENT</span>
+                        <h2>Recent Orders</h2>
+                        <p>Review customer orders and update their status.</p>
+                    </div>
+                    <div class="heading-icon">
+                        <lightning-icon icon-name="utility:cart" size="medium"></lightning-icon>
+                    </div>
+                </div>
 
                 <template if:true={hasRecentOrders}>
                     <div class="table-container">
@@ -62,28 +170,35 @@
                                 <tr>
                                     <th>Order Number</th>
                                     <th>Customer</th>
-                                    <th>Date</th>
+                                    <th>Order Date</th>
                                     <th>Amount</th>
                                     <th>Status</th>
                                     <th>Action</th>
                                 </tr>
                             </thead>
-
                             <tbody>
                                 <template for:each={recentOrders} for:item="order">
                                     <tr key={order.Id}>
-                                        <td>{order.Name}</td>
+                                        <td class="order-number">{order.Name}</td>
                                         <td>{order.Customer_Name__c}</td>
                                         <td>{order.Order_Date__c}</td>
-                                        <td>₹{order.Total_Amount__c}</td>
-                                        <td><span class="badge" data-status={order.Order_Status__c}>{order.Order_Status__c}</span></td>
+                                        <td class="amount">₹{order.Total_Amount__c}</td>
+                                        <td>
+                                            <span class="badge" data-status={order.Order_Status__c}>
+                                                {order.Order_Status__c}
+                                            </span>
+                                        </td>
                                         <td>
                                             <template if:true={order.nextLabel}>
                                                 <lightning-button
                                                     label={order.nextLabel}
                                                     data-id={order.Id}
-                                                    onclick={handleAdvanceStatus}>
+                                                    onclick={handleAdvanceStatus}
+                                                    size="small">
                                                 </lightning-button>
+                                            </template>
+                                            <template if:false={order.nextLabel}>
+                                                <span class="no-action">No action</span>
                                             </template>
                                         </td>
                                     </tr>
@@ -94,49 +209,85 @@
                 </template>
 
                 <template if:false={hasRecentOrders}>
-                    <p class="empty-message">No orders available yet.</p>
+                    <div class="empty-state">
+                        <lightning-icon icon-name="utility:orders" size="large"></lightning-icon>
+                        <p>No orders available yet.</p>
+                    </div>
                 </template>
-            </div>
+            </section>
 
-            <div data-section="products"><c-inventory-manager></c-inventory-manager></div>
+            <section class="content-section inventory-section" data-section="products">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">INVENTORY MANAGEMENT</span>
+                        <h2>Products & Stock</h2>
+                        <p>Manage your product catalogue and inventory.</p>
+                    </div>
+                    <div class="heading-icon">
+                        <lightning-icon icon-name="utility:product" size="medium"></lightning-icon>
+                    </div>
+                </div>
+                <c-inventory-manager></c-inventory-manager>
+            </section>
 
-            <!-- Customer Management -->
-            <div class="recent-orders-section customer-section">
-                <h2 data-section="customers"><lightning-icon icon-name="utility:people" size="x-small"></lightning-icon> Customers</h2>
-                <p>Manage your store customers and their information.</p>
+            <section class="content-section customer-section" data-section="customers">
+                <div class="section-heading">
+                    <div>
+                        <span class="eyebrow">CUSTOMER RELATIONSHIPS</span>
+                        <h2>Customer Management</h2>
+                        <p>Manage customer information and records.</p>
+                    </div>
+                    <div class="heading-icon">
+                        <lightning-icon icon-name="utility:people" size="medium"></lightning-icon>
+                    </div>
+                </div>
 
                 <div class="customer-form">
-                    <h3>{customerFormTitle}</h3>
+                    <div class="form-heading">
+                        <div class="form-icon">
+                            <lightning-icon icon-name="utility:adduser" size="medium"></lightning-icon>
+                        </div>
+                        <div>
+                            <h3>{customerFormTitle}</h3>
+                            <p>Add a new customer or update existing details.</p>
+                        </div>
+                    </div>
 
-                    <lightning-input
-                        label="Customer Name"
-                        value={customerName}
-                        data-field="customerName"
-                        onchange={handleCustomerInput}
-                        required>
-                    </lightning-input>
+                    <div class="form-grid">
+                        <lightning-input
+                            label="Customer Name"
+                            value={customerName}
+                            data-field="customerName"
+                            onchange={handleCustomerInput}
+                            placeholder="Enter customer name"
+                            required>
+                        </lightning-input>
 
-                    <lightning-input
-                        type="email"
-                        label="Email Address"
-                        value={customerEmail}
-                        data-field="customerEmail"
-                        onchange={handleCustomerInput}
-                        required>
-                    </lightning-input>
+                        <lightning-input
+                            type="email"
+                            label="Email Address"
+                            value={customerEmail}
+                            data-field="customerEmail"
+                            onchange={handleCustomerInput}
+                            placeholder="Enter email address"
+                            required>
+                        </lightning-input>
 
-                    <lightning-input
-                        type="tel"
-                        label="Phone Number"
-                        value={customerPhone}
-                        data-field="customerPhone"
-                        onchange={handleCustomerInput}>
-                    </lightning-input>
+                        <lightning-input
+                            type="tel"
+                            label="Phone Number"
+                            value={customerPhone}
+                            data-field="customerPhone"
+                            onchange={handleCustomerInput}
+                            placeholder="Enter phone number">
+                        </lightning-input>
+                    </div>
 
                     <div class="customer-actions">
                         <lightning-button
                             label={saveButtonLabel}
                             variant="brand"
+                            icon-name="utility:save"
                             onclick={handleSaveCustomer}
                             disabled={isSaving}>
                         </lightning-button>
@@ -144,6 +295,7 @@
                         <template if:true={isEditingCustomer}>
                             <lightning-button
                                 label="Cancel Edit"
+                                variant="neutral"
                                 onclick={handleCancelEdit}>
                             </lightning-button>
                         </template>
@@ -151,14 +303,23 @@
                 </div>
 
                 <template if:true={customerError}>
-                    <p class="error-message">{customerError}</p>
+                    <div class="message error-message">
+                        <lightning-icon icon-name="utility:error" size="x-small"></lightning-icon>
+                        {customerError}
+                    </div>
                 </template>
 
                 <template if:true={customerSuccess}>
-                    <p class="success-message">{customerSuccess}</p>
+                    <div class="message success-message">
+                        <lightning-icon icon-name="utility:success" size="x-small"></lightning-icon>
+                        {customerSuccess}
+                    </div>
                 </template>
 
-                <h3 class="customer-list-heading">Customer Records</h3>
+                <div class="customer-list-heading">
+                    <h3>Customer Records</h3>
+                    <span>Registered customers</span>
+                </div>
 
                 <template if:true={hasCustomers}>
                     <div class="table-container">
@@ -166,35 +327,37 @@
                             <thead>
                                 <tr>
                                     <th>Customer Name</th>
-                                    <th>Email</th>
-                                    <th>Phone</th>
+                                    <th>Email Address</th>
+                                    <th>Phone Number</th>
                                     <th>Orders</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
-
                             <tbody>
                                 <template for:each={customers} for:item="customer">
                                     <tr key={customer.Id}>
-                                        <td>{customer.Name}</td>
+                                        <td class="customer-name">{customer.Name}</td>
                                         <td>{customer.Email__c}</td>
                                         <td>{customer.Phone__c}</td>
-                                        <td>{customer.orderCount}</td>
+                                        <td><span class="order-count">{customer.orderCount}</span></td>
                                         <td>
-                                            <lightning-button
-                                                label="Edit"
-                                                data-id={customer.Id}
-                                                onclick={handleEditCustomer}
-                                                size="small">
-                                            </lightning-button>
-
-                                            <lightning-button
-                                                label="Delete"
-                                                data-id={customer.Id}
-                                                onclick={handleDeleteCustomer}
-                                                variant="destructive"
-                                                size="small">
-                                            </lightning-button>
+                                            <div class="table-actions">
+                                                <lightning-button
+                                                    label="Edit"
+                                                    icon-name="utility:edit"
+                                                    data-id={customer.Id}
+                                                    onclick={handleEditCustomer}
+                                                    size="small">
+                                                </lightning-button>
+                                                <lightning-button
+                                                    label="Delete"
+                                                    icon-name="utility:delete"
+                                                    data-id={customer.Id}
+                                                    onclick={handleDeleteCustomer}
+                                                    variant="destructive"
+                                                    size="small">
+                                                </lightning-button>
+                                            </div>
                                         </td>
                                     </tr>
                                 </template>
@@ -204,19 +367,28 @@
                 </template>
 
                 <template if:false={hasCustomers}>
-                    <p class="empty-message">
-                        No customers found. Add your first customer above.
-                    </p>
+                    <div class="empty-state">
+                        <lightning-icon icon-name="utility:people" size="large"></lightning-icon>
+                        <p>No customers found. Add your first customer above.</p>
+                    </div>
                 </template>
-            </div>
+            </section>
 
             <template if:true={error}>
-                <p class="error-message">
+                <div class="message error-message">
                     Dashboard data could not be loaded.
-                </p>
+                </div>
             </template>
 
-        </div>
-    <footer>ShopEase admin. Orders, stock and customers in one place.</footer>
-    </lightning-card>
+            <footer class="dashboard-footer">
+                <div class="footer-brand">
+                    <div class="brand-logo small-logo">S</div>
+                    <strong>ShopEase</strong>
+                </div>
+                <p>Professional Store Management · Orders · Inventory · Customers</p>
+                <span>© 2026 ShopEase. All rights reserved.</span>
+            </footer>
+
+        </main>
+    </div>
 </template>
