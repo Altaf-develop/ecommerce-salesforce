@@ -1,3 +1,4 @@
+
 .dashboard-container {
     padding: 24px;
     background: #f8fafc;
@@ -103,6 +104,44 @@ tr:hover {
     padding: 20px;
 }
 
+.customer-form {
+    margin-top: 20px;
+    padding: 20px;
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    display: grid;
+    gap: 16px;
+}
+
+.customer-form h3,
+.customer-list-heading {
+    font-size: 18px;
+    font-weight: 700;
+    color: #172554;
+}
+
+.customer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.customer-list-heading {
+    margin-top: 28px;
+    margin-bottom: 14px;
+}
+
+.success-message {
+    color: #15803d;
+    padding: 12px 0;
+    font-weight: 600;
+}
+
+.customer-section > p {
+    color: #64748b;
+}
+
 @media (max-width: 600px) {
     .dashboard-container {
         padding: 12px;
@@ -110,5 +149,15 @@ tr:hover {
 
     .recent-orders-section {
         padding: 12px;
+    }
+
+    .customer-form {
+        padding: 12px;
+    }
+
+    th,
+    td {
+        padding: 10px;
+        white-space: nowrap;
     }
 }

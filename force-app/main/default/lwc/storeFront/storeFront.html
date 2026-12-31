@@ -29,7 +29,6 @@
                 <div class="product-grid">
                     <template for:each={products} for:item="product">
                         <div class="product-card" key={product.Id}>
-
                             <img src={product.Image_URL__c}
                                 alt={product.Name}
                                 class="product-image"/>
@@ -46,7 +45,6 @@
                                 onclick={handleAddToCart}
                                 disabled={product.outOfStock}>
                             </lightning-button>
-
                         </div>
                     </template>
                 </div>
@@ -60,6 +58,7 @@
                 <h2>Shopping Cart</h2>
                 <p>Total Items: {cartCount}</p>
                 <p>Cart Total: ₹{cartTotal}</p>
+
                 <template for:each={cart} for:item="item">
                     <div key={item.Id} class="cart-item">
                         <span>{item.Name}</span>
@@ -95,6 +94,60 @@
                     onclick={handleCheckout}
                     disabled={isCartEmpty}>
                 </lightning-button>
+            </div>
+
+            <div class="tracking-section">
+                <h2>Track Your Order</h2>
+                <p>Enter your order number and registered email.</p>
+
+                <lightning-input
+                    label="Order Number"
+                    name="orderNumber"
+                    placeholder="Example: ORD-00001"
+                    value={orderNumber}
+                    onchange={handleTrackingInput}
+                    required>
+                </lightning-input>
+
+                <lightning-input
+                    type="email"
+                    label="Registered Email"
+                    name="trackingEmail"
+                    value={trackingEmail}
+                    onchange={handleTrackingInput}
+                    required>
+                </lightning-input>
+
+                <lightning-button
+                    label="Track Order"
+                    variant="brand"
+                    onclick={handleTrackOrder}
+                    disabled={isTracking}>
+                </lightning-button>
+
+                <template if:true={trackingError}>
+                    <p class="error-message">{trackingError}</p>
+                </template>
+
+                <template if:true={trackedOrder}>
+                    <div class="tracking-result">
+                        <h3>Order Details</h3>
+                        <p>Order Number: {trackedOrder.Name}</p>
+                        <p>Customer: {trackedOrder.Customer_Name__c}</p>
+                        <p>Order Date: {trackedOrder.Order_Date__c}</p>
+                        <p>Total Amount: ₹{trackedOrder.Total_Amount__c}</p>
+                        <p>Order Status: {trackedOrder.Order_Status__c}</p>
+
+                        <template if:true={canCancelOrder}>
+                            <lightning-button
+                                label="Cancel Order"
+                                variant="destructive"
+                                onclick={handleCancelOrder}
+                                disabled={isCancelling}>
+                            </lightning-button>
+                        </template>
+                    </div>
+                </template>
             </div>
 
         </div>

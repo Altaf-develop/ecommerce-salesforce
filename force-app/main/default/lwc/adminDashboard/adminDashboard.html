@@ -1,15 +1,16 @@
+
 <template>
     <lightning-card title="E-Commerce Admin Dashboard" icon-name="standard:dashboard">
 
         <div class="dashboard-container">
 
+            <!-- Store Overview -->
             <div class="welcome-section">
                 <h1>Store Overview</h1>
                 <p>Monitor your store performance and orders.</p>
             </div>
 
             <div class="stats-grid">
-
                 <div class="stat-card">
                     <div class="stat-icon">📦</div>
                     <h3>Total Products</h3>
@@ -39,9 +40,9 @@
                     <h3>Low Stock Products</h3>
                     <p class="stat-value">{lowStockProducts}</p>
                 </div>
-
             </div>
 
+            <!-- Recent Orders -->
             <div class="recent-orders-section">
                 <h2>Recent Orders</h2>
 
@@ -76,14 +77,124 @@
                 <template if:false={hasRecentOrders}>
                     <p class="empty-message">No orders available yet.</p>
                 </template>
+            </div>
 
+            <!-- Customer Management -->
+            <div class="recent-orders-section customer-section">
+                <h2>Customer Management</h2>
+                <p>Manage your store customers and their information.</p>
+
+                <div class="customer-form">
+                    <h3>{customerFormTitle}</h3>
+
+                    <lightning-input
+                        label="Customer Name"
+                        value={customerName}
+                        data-field="customerName"
+                        onchange={handleCustomerInput}
+                        required>
+                    </lightning-input>
+
+                    <lightning-input
+                        type="email"
+                        label="Email Address"
+                        value={customerEmail}
+                        data-field="customerEmail"
+                        onchange={handleCustomerInput}
+                        required>
+                    </lightning-input>
+
+                    <lightning-input
+                        type="tel"
+                        label="Phone Number"
+                        value={customerPhone}
+                        data-field="customerPhone"
+                        onchange={handleCustomerInput}>
+                    </lightning-input>
+
+                    <div class="customer-actions">
+                        <lightning-button
+                            label={saveButtonLabel}
+                            variant="brand"
+                            onclick={handleSaveCustomer}
+                            disabled={isSaving}>
+                        </lightning-button>
+
+                        <template if:true={isEditingCustomer}>
+                            <lightning-button
+                                label="Cancel Edit"
+                                onclick={handleCancelEdit}>
+                            </lightning-button>
+                        </template>
+                    </div>
+                </div>
+
+                <template if:true={customerError}>
+                    <p class="error-message">{customerError}</p>
+                </template>
+
+                <template if:true={customerSuccess}>
+                    <p class="success-message">{customerSuccess}</p>
+                </template>
+
+                <h3 class="customer-list-heading">Customer Records</h3>
+
+                <template if:true={hasCustomers}>
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Customer Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Orders</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                <template for:each={customers} for:item="customer">
+                                    <tr key={customer.Id}>
+                                        <td>{customer.Name}</td>
+                                        <td>{customer.Email__c}</td>
+                                        <td>{customer.Phone__c}</td>
+                                        <td>{customer.orderCount}</td>
+                                        <td>
+                                            <lightning-button
+                                                label="Edit"
+                                                data-id={customer.Id}
+                                                onclick={handleEditCustomer}
+                                                size="small">
+                                            </lightning-button>
+
+                                            <lightning-button
+                                                label="Delete"
+                                                data-id={customer.Id}
+                                                onclick={handleDeleteCustomer}
+                                                variant="destructive"
+                                                size="small">
+                                            </lightning-button>
+                                        </td>
+                                    </tr>
+                                </template>
+                            </tbody>
+                        </table>
+                    </div>
+                </template>
+
+                <template if:false={hasCustomers}>
+                    <p class="empty-message">
+                        No customers found. Add your first customer above.
+                    </p>
+                </template>
             </div>
 
             <template if:true={error}>
-                <p class="error-message">Dashboard data could not be loaded.</p>
+                <p class="error-message">
+                    Dashboard data could not be loaded.
+                </p>
             </template>
 
         </div>
-
     </lightning-card>
 </template>

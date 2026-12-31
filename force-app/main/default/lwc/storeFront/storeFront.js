@@ -1,9 +1,12 @@
 ﻿
 import { LightningElement, wire } from 'lwc';
 import { ShowToastEvent } from 'lightning/platformShowToastEvent';
+import LightningConfirm from 'lightning/confirm';
 
 import getProducts from '@salesforce/apex/StoreProductController.getProducts';
 import placeOrder from '@salesforce/apex/StoreOrderController.placeOrder';
+import trackOrder from '@salesforce/apex/StoreOrderController.trackOrder';
+import cancelOrder from '@salesforce/apex/StoreOrderController.cancelOrder';
 
 export default class StoreFront extends LightningElement {
 
@@ -17,6 +20,13 @@ export default class StoreFront extends LightningElement {
     customerName = '';
     customerEmail = '';
     isLoading = false;
+
+    orderNumber = '';
+    trackingEmail = '';
+    trackedOrder;
+    trackingError = '';
+    isTracking = false;
+    isCancelling = false;
 
     categoryOptions = [
         { label: 'All Categories', value: '' },
@@ -55,6 +65,7 @@ export default class StoreFront extends LightningElement {
 
     handleAddToCart(event) {
         const productId = event.currentTarget.dataset.id;
+
         const product = this.products.find(
             item => item.Id === productId
         );
@@ -102,6 +113,17 @@ export default class StoreFront extends LightningElement {
         }
     }
 
+    handleTrackingInput(event) {
+        if (event.target.name === 'orderNumber') {
+            this.orderNumber = event.target.value;
+        } else if (event.target.name === 'trackingEmail') {
+            this.trackingEmail = event.target.value;
+        }
+
+        this.trackedOrder = undefined;
+        this.trackingError = '';
+    }
+
     get cartCount() {
         return this.cart.reduce(
             (total, item) => total + item.quantity,
@@ -121,9 +143,14 @@ export default class StoreFront extends LightningElement {
         return this.cart.length === 0 || this.isLoading;
     }
 
+    get canCancelOrder() {
+        return this.trackedOrder &&
+            this.trackedOrder.Order_Status__c === 'Pending';
+    }
+
     async handleCheckout() {
         const inputs = this.template.querySelectorAll(
-            'lightning-input'
+            '.checkout-section lightning-input'
         );
 
         let isValid = true;
@@ -148,7 +175,7 @@ export default class StoreFront extends LightningElement {
         );
 
         try {
-            const orderId = await placeOrder({
+            const orderNumber = await placeOrder({
                 customerName: this.customerName,
                 customerEmail: this.customerEmail,
                 cartItemsJson: cartItemsJson
@@ -156,9 +183,16 @@ export default class StoreFront extends LightningElement {
 
             this.showMessage(
                 'Order placed successfully!',
-                'Your order ID: ' + orderId,
+                'Your Order Number: ' + orderNumber +
+                '. Please save it for tracking.',
                 'success'
             );
+
+            this.orderNumber = orderNumber;
+            this.trackingEmail = this.customerEmail;
+
+            this.trackedOrder = undefined;
+            this.trackingError = '';
 
             this.cart = [];
             this.customerName = '';
@@ -172,6 +206,74 @@ export default class StoreFront extends LightningElement {
             );
         } finally {
             this.isLoading = false;
+        }
+    }
+
+    async handleTrackOrder() {
+        const inputs = this.template.querySelectorAll(
+            '.tracking-section lightning-input'
+        );
+
+        let isValid = true;
+
+        inputs.forEach(input => {
+            if (!input.reportValidity()) {
+                isValid = false;
+            }
+        });
+
+        if (!isValid) {
+            return;
+        }
+
+        this.isTracking = true;
+        this.trackedOrder = undefined;
+        this.trackingError = '';
+
+        try {
+            this.trackedOrder = await trackOrder({
+                orderNumber: this.orderNumber.trim(),
+                customerEmail: this.trackingEmail.trim()
+            });
+        } catch (error) {
+            this.trackingError =
+                error.body?.message || 'Unable to find your order.';
+        } finally {
+            this.isTracking = false;
+        }
+    }
+
+    async handleCancelOrder() {
+        const confirmed = await LightningConfirm.open({
+            message: 'Are you sure you want to cancel this order?',
+            label: 'Confirm Order Cancellation',
+            theme: 'warning'
+        });
+
+        if (!confirmed) {
+            return;
+        }
+
+        this.isCancelling = true;
+        this.trackingError = '';
+
+        try {
+            this.trackedOrder = await cancelOrder({
+                orderNumber: this.orderNumber.trim(),
+                customerEmail: this.trackingEmail.trim()
+            });
+
+            this.showMessage(
+                'Order Cancelled',
+                'Your order has been cancelled and product stock restored.',
+                'success'
+            );
+
+        } catch (error) {
+            this.trackingError =
+                error.body?.message || 'Unable to cancel this order.';
+        } finally {
+            this.isCancelling = false;
         }
     }
 

@@ -1,4 +1,3 @@
-
 name: Salesforce CI/CD
 
 on:
@@ -26,16 +25,7 @@ jobs:
           sf org login sfdx-url --sfdx-url-file auth-url.txt --alias BCAOrg --set-default
           rm auth-url.txt
 
-      - name: Run Apex Tests
-        run: |
-          sf apex run test \
-            --class-names StoreProductControllerTest \
-            --class-names StoreOrderControllerTest \
-            --class-names StoreDashboardControllerTest \
-            --wait 10 \
-            --target-org BCAOrg
-
-      - name: Deploy Salesforce Metadata
+      - name: Deploy Salesforce Metadata and Run Tests
         run: |
           sf project deploy start \
             --source-dir force-app \
@@ -44,4 +34,5 @@ jobs:
             --tests StoreProductControllerTest \
             --tests StoreOrderControllerTest \
             --tests StoreDashboardControllerTest \
+            --tests CustomerControllerTest \
             --wait 10
