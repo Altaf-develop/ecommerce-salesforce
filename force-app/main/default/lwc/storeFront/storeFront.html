@@ -1,12 +1,8 @@
 
 <template>
     <lightning-card title="E-Commerce Store" icon-name="utility:shopping_bag">
+        <div class="hero-banner"><h1>Shop Smart, Live Better</h1><p>Electronics, Fashion, Books and more</p></div>
         <div class="store-container">
-
-            <div class="header">
-                <h1>Welcome to Our Store</h1>
-                <p>Find your favourite products</p>
-            </div>
 
             <div class="filters">
                 <lightning-input
@@ -54,7 +50,7 @@
                 <p class="error-message">Unable to load products.</p>
             </template>
 
-            <div class="cart-section">
+            <div class="cart-section cart-box">
                 <h2>Shopping Cart</h2>
                 <p>Total Items: {cartCount}</p>
                 <p>Cart Total: ₹{cartTotal}</p>

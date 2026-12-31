@@ -12,35 +12,37 @@
 
             <div class="stats-grid">
                 <div class="stat-card">
-                    <div class="stat-icon">📦</div>
+                    <div class="stat-icon"><lightning-icon icon-name="standard:product" size="large"></lightning-icon></div>
                     <h3>Total Products</h3>
                     <p class="stat-value">{totalProducts}</p>
                 </div>
 
                 <div class="stat-card">
-                    <div class="stat-icon">🛒</div>
+                    <div class="stat-icon"><lightning-icon icon-name="standard:orders" size="large"></lightning-icon></div>
                     <h3>Total Orders</h3>
                     <p class="stat-value">{totalOrders}</p>
                 </div>
 
                 <div class="stat-card">
-                    <div class="stat-icon">💰</div>
+                    <div class="stat-icon"><lightning-icon icon-name="standard:currency" size="large"></lightning-icon></div>
                     <h3>Total Sales</h3>
                     <p class="stat-value">₹{totalSales}</p>
                 </div>
 
                 <div class="stat-card">
-                    <div class="stat-icon">⏳</div>
+                    <div class="stat-icon"><lightning-icon icon-name="standard:date_time" size="large"></lightning-icon></div>
                     <h3>Pending Orders</h3>
                     <p class="stat-value">{pendingOrders}</p>
                 </div>
 
                 <div class="stat-card">
-                    <div class="stat-icon">⚠️</div>
+                    <div class="stat-icon"><lightning-icon icon-name="standard:incident" size="large"></lightning-icon></div>
                     <h3>Low Stock Products</h3>
                     <p class="stat-value">{lowStockProducts}</p>
                 </div>
             </div>
+
+            <c-sales-report></c-sales-report>
 
             <!-- Recent Orders -->
             <div class="recent-orders-section">
@@ -67,7 +69,7 @@
                                         <td>{order.Customer_Name__c}</td>
                                         <td>{order.Order_Date__c}</td>
                                         <td>₹{order.Total_Amount__c}</td>
-                                        <td>{order.Order_Status__c}</td>
+                                        <td><span class="badge" data-status={order.Order_Status__c}>{order.Order_Status__c}</span></td>
                                         <td>
                                             <template if:true={order.nextLabel}>
                                                 <lightning-button

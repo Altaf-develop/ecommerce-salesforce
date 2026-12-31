@@ -1,5 +1,5 @@
 <template>
-    <div class="slds-box slds-m-vertical_medium">
+    <div class="panel">
         <h2 class="slds-text-heading_medium slds-m-bottom_small">Products and Stock</h2>
         <lightning-datatable
             key-field="Id"
@@ -12,7 +12,7 @@
 
         <h3 class="slds-text-heading_small slds-m-top_medium">Add Product</h3>
         <lightning-record-edit-form object-api-name="Store_Product__c" onsuccess={handleAdded}>
-            <lightning-messages></lightning-messages>
+            <lightning-messages></lightning-messages><div class="fields">
             <lightning-input-field field-name="Name"></lightning-input-field>
             <lightning-input-field field-name="SKU__c"></lightning-input-field>
             <lightning-input-field field-name="Category__c"></lightning-input-field>
@@ -20,7 +20,7 @@
             <lightning-input-field field-name="Stock_Quantity__c"></lightning-input-field>
             <lightning-input-field field-name="Image_URL__c"></lightning-input-field>
             <lightning-input-field field-name="Active__c" value={defaultActive}></lightning-input-field>
-            <lightning-button type="submit" variant="brand" label="Add Product"></lightning-button>
+            </div><lightning-button type="submit" variant="brand" label="Add Product"></lightning-button>
         </lightning-record-edit-form>
     </div>
 </template>

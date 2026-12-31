@@ -1,0 +1,17 @@
+<template>
+    <div class="grid">
+        <template for:each={charts} for:item="chart">
+            <div key={chart.title} class="card">
+                <h2>{chart.title}</h2>
+                <template for:each={chart.rows} for:item="row">
+                    <div key={row.name} class="row">
+                        <span>{row.name}</span>
+                        <div class="track"><div class="bar" data-status={row.name} style={row.style}></div></div>
+                        <strong>{row.value}</strong>
+                    </div>
+                </template>
+            </div>
+        </template>
+    </div>
+    <lightning-button label="Refresh Reports" onclick={load}></lightning-button>
+</template>
