@@ -1,5 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+<classAccesses><apexClass>CustomerController</apexClass><enabled>true</enabled></classAccesses>
+<classAccesses><apexClass>InventoryController</apexClass><enabled>true</enabled></classAccesses>
+<classAccesses><apexClass>ReportController</apexClass><enabled>true</enabled></classAccesses>
+<classAccesses><apexClass>StoreDashboardController</apexClass><enabled>true</enabled></classAccesses>
+<classAccesses><apexClass>StoreOrderController</apexClass><enabled>true</enabled></classAccesses>
+<classAccesses><apexClass>StoreProductController</apexClass><enabled>true</enabled></classAccesses>
 <fieldPermissions><editable>true</editable><field>Customer__c.Phone__c</field><readable>true</readable></fieldPermissions>
 <fieldPermissions><editable>true</editable><field>Store_Order_Item__c.Line_Total__c</field><readable>true</readable></fieldPermissions>
 <fieldPermissions><editable>true</editable><field>Store_Order_Item__c.Product__c</field><readable>true</readable></fieldPermissions>

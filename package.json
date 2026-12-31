@@ -1,8 +1,8 @@
 {
-  "name": "salesforce-app",
+  "name": "ecommerce-salesforce",
   "private": true,
   "version": "1.0.0",
-  "description": "Salesforce App",
+  "description": "E-Commerce Order Management System on Salesforce",
   "scripts": {
     "lint": "eslint **/{aura,lwc}/**/*.js",
     "test": "npm run test:unit",
