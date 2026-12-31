@@ -110,6 +110,24 @@ public with sharing class StoreOrderController {
             Order_Status__c = 'Pending'
         );
 
+        List<Customer__c> matches = [
+            SELECT Id FROM Customer__c
+            WHERE Email__c = :customerEmail.trim()
+            LIMIT 1
+        ];
+        Customer__c customer;
+
+        if (matches.isEmpty()) {
+            customer = new Customer__c(
+                Name = customerName.trim(),
+                Email__c = customerEmail.trim()
+            );
+            insert customer;
+        } else {
+            customer = matches[0];
+        }
+
+        orderRecord.Customer__c = customer.Id;
         insert orderRecord;
 
         for (Store_Order_Item__c item : orderItems) {

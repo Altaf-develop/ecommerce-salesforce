@@ -177,4 +177,17 @@ private class StoreOrderControllerTest {
 
         System.assertEquals(8, updatedProduct.Stock_Quantity__c);
     }
+
+    @IsTest
+    static void testOrderLinksCustomer() {
+        String orderNumber = createTestOrder();
+
+        Store_Order__c savedOrder = [
+            SELECT Customer__r.Email__c
+            FROM Store_Order__c
+            WHERE Name = :orderNumber
+        ];
+
+        System.assertEquals('altaf@example.com', savedOrder.Customer__r.Email__c);
+    }
 }
