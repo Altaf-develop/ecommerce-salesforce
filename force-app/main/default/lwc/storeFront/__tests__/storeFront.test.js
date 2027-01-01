@@ -72,6 +72,25 @@ describe('c-store-front', () => {
         expect(element.shadowRoot.querySelector('.pagination span').textContent).toBe('Page 2 of 2');
     });
 
+    it('includes unisex fashion in the men and women collections', async () => {
+        const element = createElement('c-store-front', { is: StoreFront });
+        document.body.appendChild(element);
+        getProductsAdapter.emit([
+            { Id: 'men', Name: 'Men Shirt', Category__c: 'Fashion', Gender__c: 'Men', Price__c: 10, Stock_Quantity__c: 2 },
+            { Id: 'women', Name: 'Women Shirt', Category__c: 'Fashion', Gender__c: 'Women', Price__c: 10, Stock_Quantity__c: 2 },
+            { Id: 'shared', Name: 'Unisex Shoes', Category__c: 'Fashion', Gender__c: 'Unisex', Price__c: 10, Stock_Quantity__c: 2 }
+        ]);
+        await flushPromises();
+
+        const genderFilter = element.shadowRoot.querySelectorAll('.filter-panel lightning-combobox')[2];
+        genderFilter.value = 'Men';
+        genderFilter.dispatchEvent(new CustomEvent('change'));
+        await flushPromises();
+
+        expect(Array.from(element.shadowRoot.querySelectorAll('.card h3')).map(node => node.textContent))
+            .toEqual(['Men Shirt', 'Unisex Shoes']);
+    });
+
     it('saves favorites and shows the wishlist view', async () => {
         const element = createElement('c-store-front', { is: StoreFront });
         document.body.appendChild(element);

@@ -195,7 +195,7 @@ export default class StoreFront extends LightningElement {
         let results = this.products.filter(product => {
             if (this.showWishlist && !this.favoriteIds.includes(product.Id)) return false;
             if (this.selectedBrand && product.Brand__c !== this.selectedBrand) return false;
-            if (this.selectedGender && product.Gender__c !== this.selectedGender) return false;
+            if (this.selectedGender && product.Gender__c !== this.selectedGender && product.Gender__c !== 'Unisex') return false;
             if (this.selectedColor && product.Color__c !== this.selectedColor) return false;
             if (this.minPrice !== '' && product.Price__c < Number(this.minPrice)) return false;
             if (this.maxPrice !== '' && product.Price__c > Number(this.maxPrice)) return false;
