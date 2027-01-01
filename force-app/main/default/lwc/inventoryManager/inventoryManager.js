@@ -11,6 +11,10 @@ export default class InventoryManager extends LightningElement {
     result;
     columns = [
         { label: 'Product', fieldName: 'Name' },
+        { label: 'Brand', fieldName: 'Brand__c' },
+        { label: 'Gender', fieldName: 'Gender__c' },
+        { label: 'Color', fieldName: 'Color__c' },
+        { label: 'MRP', fieldName: 'MRP__c', type: 'currency', typeAttributes: { currencyCode: 'INR' } },
         { label: 'Price', fieldName: 'Price__c', type: 'currency', typeAttributes: { currencyCode: 'INR' }, editable: true },
         { label: 'Stock', fieldName: 'Stock_Quantity__c', type: 'number', editable: true },
         { label: 'Active', fieldName: 'Active__c', type: 'boolean', editable: true }

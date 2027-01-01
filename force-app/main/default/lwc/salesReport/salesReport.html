@@ -17,28 +17,28 @@
             </lightning-button>
         </div>
 
-        <div class="grid">
-            <template for:each={charts} for:item="chart">
-                <article key={chart.title} class="card">
+        <div class="report-controls">
+            <lightning-combobox label="Report" value={selectedReport} options={reportOptions} onchange={handleReportChange}></lightning-combobox>
+            <lightning-combobox label="View" value={displayMode} options={displayOptions} onchange={handleDisplayChange}></lightning-combobox>
+        </div>
+
+        <template if:true={isLoading}><div class="report-state" role="status">Loading store reports…</div></template>
+        <template if:true={error}><div class="report-state error" role="alert">{error}</div></template>
+        <template if:true={hasRows}>
+                <article class="card">
 
                     <div class="card-heading">
                         <div class="chart-icon">
-                            <template if:true={chart.title}>
-                                <lightning-icon
-                                    icon-name="utility:chart"
-                                    size="small"
-                                    alternative-text="Report">
-                                </lightning-icon>
-                            </template>
+                            <lightning-icon icon-name="utility:chart" size="small" alternative-text="Report"></lightning-icon>
                         </div>
                         <div>
-                            <h3>{chart.title}</h3>
+                            <h3>{chartTitle}</h3>
                             <p>Performance breakdown</p>
                         </div>
                     </div>
 
                     <div class="chart-content">
-                        <template for:each={chart.rows} for:item="row">
+                        <template for:each={rows} for:item="row">
                             <div key={row.name} class="data-row">
 
                                 <div class="row-info">
@@ -46,13 +46,9 @@
                                     <strong class="value">{row.value}</strong>
                                 </div>
 
-                                <div class="track">
-                                    <div
-                                        class="bar"
-                                        data-status={row.name}
-                                        style={row.style}>
-                                    </div>
-                                </div>
+                                <template if:true={isBarMode}>
+                                    <div class="track"><div class="bar" data-status={row.name} style={row.style}></div></div>
+                                </template>
 
                             </div>
                         </template>
@@ -60,7 +56,11 @@
 
                 </article>
             </template>
-        </div>
+        <template if:false={hasRows}>
+            <template if:false={isLoading}>
+                <template if:false={error}><div class="report-state">No report data is available yet.</div></template>
+            </template>
+        </template>
 
     </section>
 </template>

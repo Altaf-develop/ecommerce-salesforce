@@ -18,9 +18,13 @@
 <fieldPermissions><editable>true</editable><field>Store_Order__c.Order_Status__c</field><readable>true</readable></fieldPermissions>
 <fieldPermissions><editable>true</editable><field>Store_Order__c.Total_Amount__c</field><readable>true</readable></fieldPermissions>
 <fieldPermissions><editable>true</editable><field>Store_Product__c.Active__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>Store_Product__c.Brand__c</field><readable>true</readable></fieldPermissions>
 <fieldPermissions><editable>true</editable><field>Store_Product__c.Category__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>Store_Product__c.Color__c</field><readable>true</readable></fieldPermissions>
 <fieldPermissions><editable>true</editable><field>Store_Product__c.Description__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>Store_Product__c.Gender__c</field><readable>true</readable></fieldPermissions>
 <fieldPermissions><editable>true</editable><field>Store_Product__c.Image_URL__c</field><readable>true</readable></fieldPermissions>
+<fieldPermissions><editable>true</editable><field>Store_Product__c.MRP__c</field><readable>true</readable></fieldPermissions>
 <fieldPermissions><editable>true</editable><field>Store_Product__c.Price__c</field><readable>true</readable></fieldPermissions>
 <fieldPermissions><editable>true</editable><field>Store_Product__c.SKU__c</field><readable>true</readable></fieldPermissions>
 <fieldPermissions><editable>true</editable><field>Store_Product__c.Stock_Quantity__c</field><readable>true</readable></fieldPermissions>

@@ -19,6 +19,12 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
+      - name: Install LWC Test Dependencies
+        run: npm install --ignore-scripts --no-audit --no-fund
+
+      - name: Run LWC Unit Tests
+        run: npm test
+
       - name: Install Salesforce CLI
         run: npm install --global @salesforce/cli@2.162.7
 

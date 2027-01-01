@@ -4,43 +4,105 @@
       <span class="brand"><lightning-icon icon-name="utility:cart" variant="inverse" size="small"></lightning-icon> ShopEase</span>
       <div class="links">
         <button data-target="products" onclick={handleNav}>Products</button>
+        <button data-target="wishlist" onclick={handleNav}>Wishlist <b>{wishlistCount}</b></button>
         <button data-target="track" onclick={handleNav}>Track order</button>
         <button class="bag" data-target="cart" onclick={handleNav}>Cart <b>{cartCount}</b></button>
       </div>
     </nav>
-    <header class="hero">
-      <h1>Everyday things, ready to order</h1>
-      <p>Electronics, fashion, books, home and sports in one place.</p>
-      <button data-target="products" onclick={handleNav}>Shop now</button>
-    </header>
+    <section class="hero-carousel" aria-label="Store highlights">
+      <div class={currentSlide.cssClass} style={heroStyle} aria-live="polite">
+        <div class="hero-copy">
+          <p class="hero-kicker">ShopEase picks</p>
+          <h1>{currentSlide.title}</h1>
+          <p>{currentSlide.subtitle}</p>
+          <button data-category={currentSlide.category} onclick={handleCategoryTile}>Explore {currentSlide.category}</button>
+        </div>
+        <button class="carousel-arrow previous" onclick={handlePreviousSlide} aria-label="Previous banner">‹</button>
+        <button class="carousel-arrow next" onclick={handleNextSlide} aria-label="Next banner">›</button>
+        <div class="carousel-indicators">
+          <template for:each={carouselIndicators} for:item="slide">
+            <button key={slide.index} class={slide.cssClass} data-index={slide.index} onclick={handleSelectSlide} aria-label={slide.label}></button>
+          </template>
+        </div>
+      </div>
+    </section>
+    <section class="category-section" aria-label="Shop by category">
+      <div class="category-heading"><h2>Find your kind of good</h2><p>Explore the collections</p></div>
+      <div class="category-tiles">
+        <template for:each={categoryTiles} for:item="tile">
+          <button key={tile.name} class={tile.cssClass} data-category={tile.category} data-gender={tile.gender} data-name={tile.name} onclick={handleCategoryTile}>
+            <span>{tile.name}</span><small>{tile.description}</small><b>Explore →</b>
+          </button>
+        </template>
+      </div>
+    </section>
     <ul class="perks">
       <li><lightning-icon icon-name="utility:package" size="small"></lightning-icon> Track every order</li>
       <li><lightning-icon icon-name="utility:undo" size="small"></lightning-icon> Cancel pending orders</li>
       <li><lightning-icon icon-name="utility:money" size="small"></lightning-icon> Refund requests after delivery</li>
     </ul>
-    <section data-section="products">
+    <section data-section="products" class="catalog">
       <lightning-input type="search" label="Search products" value={searchKey} onchange={handleSearch}></lightning-input>
-      <div class="chips">
-        <template for:each={chips} for:item="chip">
-          <button key={chip.label} class={chip.css} data-value={chip.value} onclick={handleChip}>{chip.label}</button>
-        </template>
-      </div>
-      <div class="grid">
-        <template for:each={products} for:item="product">
-          <article class="card" key={product.Id}>
-            <div class="photo">
-              <img src={product.Image_URL__c} alt={product.Name}/>
-              <template if:true={product.low}><span class="tag">Only {product.Stock_Quantity__c} left</span></template>
-              <template if:true={product.outOfStock}><span class="tag">Sold out</span></template>
+      <div class="catalog-layout">
+        <aside class="filter-panel" aria-label="Product filters">
+          <div class="filter-heading"><h2>Filters</h2><button onclick={handleResetFilters}>Clear all</button></div>
+          <lightning-combobox name="selectedCategory" label="Category" value={selectedCategory} options={categoryOptions} onchange={handleCategory}></lightning-combobox>
+          <lightning-combobox name="selectedBrand" label="Brand" value={selectedBrand} options={brandOptions} onchange={handleCatalogFilterChange}></lightning-combobox>
+          <lightning-combobox name="selectedGender" label="Gender" value={selectedGender} options={genderOptions} onchange={handleCatalogFilterChange}></lightning-combobox>
+          <div class="gender-shortcuts" aria-label="Shop fashion by gender">
+            <button type="button" data-gender="Women" onclick={handleGenderQuickFilter}>Women</button>
+            <button type="button" data-gender="Men" onclick={handleGenderQuickFilter}>Men</button>
+            <button type="button" data-gender="" onclick={handleGenderQuickFilter}>All fashion</button>
+          </div>
+          <lightning-combobox name="selectedColor" label="Color" value={selectedColor} options={colorOptions} onchange={handleCatalogFilterChange}></lightning-combobox>
+          <div class="price-filter">
+            <p>Price range</p>
+            <lightning-input type="number" name="minPrice" label="Min ₹" min="0" value={minPrice} onchange={handleCatalogFilterChange}></lightning-input>
+            <lightning-input type="number" name="maxPrice" label="Max ₹" min="0" value={maxPrice} onchange={handleCatalogFilterChange}></lightning-input>
+          </div>
+        </aside>
+        <div class="catalog-results">
+          <div class="catalog-heading">
+            <h2>{wishlistHeading}</h2>
+            <template if:true={showWishlist}><button data-target="products" onclick={handleNav}>Show all products</button></template>
+          </div>
+          <div class="results-toolbar">
+            <p>{resultCount} products</p>
+            <lightning-combobox name="sortBy" label="Sort by" value={sortBy} options={sortOptions} onchange={handleSortChange}></lightning-combobox>
+          </div>
+          <template if:true={hasProducts}>
+            <div class="grid">
+              <template for:each={visibleProducts} for:item="product">
+                <article class="card" key={product.Id}>
+                  <div class="photo">
+                    <img src={product.Image_URL__c} data-fallback={product.fallbackImage} onerror={handleImageError} alt={product.Name}/>
+                    <template if:true={product.low}><span class="tag">Only {product.Stock_Quantity__c} left</span></template>
+                    <template if:true={product.outOfStock}><span class="tag">Sold out</span></template>
+                    <template if:true={product.hasDiscount}><span class="discount-tag">{product.discountPercent}% off</span></template>
+                    <lightning-button-icon class="favorite-button" icon-name={product.favoriteIcon} alternative-text={product.favoriteLabel} title={product.favoriteLabel} aria-pressed={product.isFavorite} data-id={product.Id} onclick={handleToggleFavorite}></lightning-button-icon>
+                  </div>
+                  <small>{product.Category__c}</small>
+                  <h3>{product.Name}</h3>
+                  <div class="price-row">
+                    <p class="price">₹{product.Price__c}</p>
+                    <template if:true={product.hasDiscount}><span class="mrp">₹{product.MRP__c}</span></template>
+                  </div>
+                  <lightning-button label="Add to cart" icon-name="utility:add" variant="brand" data-id={product.Id} onclick={handleAddToCart} disabled={product.outOfStock}></lightning-button>
+                </article>
+              </template>
             </div>
-            <small>{product.Category__c}</small>
-            <h3>{product.Name}</h3>
-            <p class="price">₹{product.Price__c}</p>
-            <lightning-button label="Add to cart" icon-name="utility:add" variant="brand" data-id={product.Id} onclick={handleAddToCart} disabled={product.outOfStock}></lightning-button>
-          </article>
-        </template>
+            <template if:true={showPagination}>
+              <div class="pagination">
+                <lightning-button label="Previous" onclick={handlePreviousPage} disabled={disablePrevious}></lightning-button>
+                <span>{pageSummary}</span>
+                <lightning-button label="Next" onclick={handleNextPage} disabled={disableNext}></lightning-button>
+              </div>
+            </template>
+          </template>
+          <template if:false={hasProducts}><p class="empty-results">{emptyResultsMessage}</p></template>
+          <template if:true={error}><p class="error">Products could not load. Refresh the page.</p></template>
+        </div>
       </div>
-      <template if:true={error}><p class="error">Products could not load. Refresh the page.</p></template>
     </section>
     <div class="columns">
       <section class="panel" data-section="cart">
@@ -48,7 +110,7 @@
         <template if:false={cart.length}><p>Your cart is empty. Add a product to start.</p></template>
         <template for:each={cartLines} for:item="item">
           <div key={item.Id} class="line">
-            <img src={item.Image_URL__c} alt={item.Name}/>
+            <img src={item.Image_URL__c} data-fallback={item.fallbackImage} onerror={handleImageError} alt={item.Name}/>
             <span>{item.Name}<br/><b>₹{item.total}</b></span>
             <span class="qty">
               <button data-id={item.Id} data-delta="-1" onclick={handleQty} aria-label="Decrease">-</button>
@@ -87,5 +149,11 @@
       <div><h4>Shop</h4><button data-target="products" onclick={handleNav}>All products</button><button data-target="cart" onclick={handleNav}>Your cart</button></div>
       <div><h4>Help</h4><button data-target="track" onclick={handleNav}>Track, cancel or refund</button></div>
     </footer>
+    <nav class="mobile-nav" aria-label="Store navigation">
+      <button data-target="products" onclick={handleNav} aria-label="Shop products"><lightning-icon icon-name="utility:store" size="x-small"></lightning-icon><span>Shop</span></button>
+      <button data-target="wishlist" onclick={handleNav} aria-label="Wishlist"><lightning-icon icon-name="utility:favorite" size="x-small"></lightning-icon><span>Saved {wishlistCount}</span></button>
+      <button data-target="cart" onclick={handleNav} aria-label="Cart"><lightning-icon icon-name="utility:cart" size="x-small"></lightning-icon><span>Cart {cartCount}</span></button>
+      <button data-target="track" onclick={handleNav} aria-label="Track order"><lightning-icon icon-name="utility:package" size="x-small"></lightning-icon><span>Track</span></button>
+    </nav>
   </div>
 </template>

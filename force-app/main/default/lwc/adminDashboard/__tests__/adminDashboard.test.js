@@ -1,6 +1,10 @@
 import { createElement } from '@lwc/engine-dom';
 import AdminDashboard from 'c/adminDashboard';
 
+jest.mock('@salesforce/apex/ReportController.getReport', () => ({
+    default: jest.fn().mockResolvedValue({ status: [], category: [] })
+}), { virtual: true });
+
 describe('c-admin-dashboard', () => {
     afterEach(() => {
         // The jsdom instance is shared across test cases in a single file so reset the DOM

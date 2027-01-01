@@ -15,10 +15,49 @@ export default class StoreFront extends LightningElement {
 
     products = [];
     cart = [];
+    favoriteIds = [];
+    showWishlist = false;
     error;
 
     searchKey = '';
     selectedCategory = '';
+    selectedBrand = '';
+    selectedGender = '';
+    selectedColor = '';
+    minPrice = '';
+    maxPrice = '';
+    sortBy = 'name';
+    currentPage = 1;
+    pageSize = 12;
+    currentSlideIndex = 0;
+
+    carouselSlides = [
+        {
+            title: 'Everyday style, made yours',
+            subtitle: 'Fresh fashion picks for the moments that matter.',
+            category: 'Fashion',
+            cssClass: 'hero-slide fashion-slide', image: 'PH1-FAS-001.jpg'
+        },
+        {
+            title: 'Small upgrades, big difference',
+            subtitle: 'Thoughtful electronics for work, travel and home.',
+            category: 'Electronics',
+            cssClass: 'hero-slide electronics-slide', image: 'PH1-ELE-001.jpg'
+        },
+        {
+            title: 'Make room for comfort',
+            subtitle: 'Useful home finds for slower, happier days.',
+            category: 'Home',
+            cssClass: 'hero-slide home-slide', image: 'PH1-HOM-001.jpg'
+        }
+    ];
+
+    categoryTiles = [
+        { name: 'Women', description: 'Fashion, shoes and daily essentials', cssClass: 'category-tile women-tile', gender: 'Women' },
+        { name: 'Men', description: 'Modern fashion and footwear', cssClass: 'category-tile men-tile', gender: 'Men' },
+        { name: 'Shoes', description: 'Find a fit for every day', cssClass: 'category-tile shoes-tile', category: 'Fashion' },
+        { name: 'Electronics', description: 'Useful tech, picked well', cssClass: 'category-tile electronics-tile', category: 'Electronics' }
+    ];
 
     customerName = '';
     customerEmail = '';
@@ -31,6 +70,16 @@ export default class StoreFront extends LightningElement {
     isTracking = false;
     isCancelling = false;
 
+    connectedCallback() {
+        try {
+            const savedFavorites = window.localStorage.getItem('shopease-favorites');
+            const parsedFavorites = savedFavorites ? JSON.parse(savedFavorites) : [];
+            this.favoriteIds = Array.isArray(parsedFavorites) ? parsedFavorites : [];
+        } catch {
+            this.favoriteIds = [];
+        }
+    }
+
     categoryOptions = [
         { label: 'All Categories', value: '' },
         { label: 'Electronics', value: 'Electronics' },
@@ -39,6 +88,13 @@ export default class StoreFront extends LightningElement {
         { label: 'Books', value: 'Books' },
         { label: 'Beauty', value: 'Beauty' },
         { label: 'Sports', value: 'Sports' }
+    ];
+
+    sortOptions = [
+        { label: 'Name', value: 'name' },
+        { label: 'Price: low to high', value: 'price-low' },
+        { label: 'Price: high to low', value: 'price-high' },
+        { label: 'Discount: high to low', value: 'discount-high' }
     ];
 
     @wire(getProducts, {
@@ -51,23 +107,183 @@ export default class StoreFront extends LightningElement {
         if (data) {
             this.products = data.map(product => ({
                 ...product,
-                Image_URL__c: (product.Image_URL__c || '').replace('/resource/ProductPhotos', PHOTOS),
+                Image_URL__c: this.resolveProductImage(product),
+                fallbackImage: this.categoryPlaceholder(product.Category__c),
+                isFavorite: this.favoriteIds.includes(product.Id),
+                favoriteIcon: this.favoriteIds.includes(product.Id) ? 'utility:favorite' : 'utility:favorite_alt',
+                favoriteLabel: this.favoriteIds.includes(product.Id) ? 'Remove from wishlist' : 'Add to wishlist',
+                discountPercent: product.MRP__c > 0 && product.MRP__c > product.Price__c
+                    ? Math.round(((product.MRP__c - product.Price__c) / product.MRP__c) * 100)
+                    : 0,
+                hasDiscount: product.MRP__c > 0 && product.MRP__c > product.Price__c,
                 outOfStock: product.Stock_Quantity__c <= 0,
                 low: product.Stock_Quantity__c > 0 && product.Stock_Quantity__c <= 10
             }));
+            this.currentPage = 1;
             this.error = undefined;
         } else if (error) {
             this.error = error;
             this.products = [];
+            this.currentPage = 1;
+        }
+    }
+
+    categoryPlaceholder(category) {
+        const photoByCategory = {
+            Fashion: 'tshirt.jpg',
+            Electronics: 'headphones.jpg',
+            Home: 'mug.jpg',
+            Books: 'book.jpg',
+            Beauty: 'facewash.jpg',
+            Sports: 'football.jpg'
+        };
+        const photoName = photoByCategory[category] || 'mug.jpg';
+        return `${PHOTOS}/${photoName}`;
+    }
+
+    resolveProductImage(product) {
+        const imageUrl = (product.Image_URL__c || '').trim();
+        if (!imageUrl || /placehold\.co|placeholder|example\.com/i.test(imageUrl)) return this.categoryPlaceholder(product.Category__c);
+        if (imageUrl.includes('/resource/ProductPhotos')) {
+            return `${PHOTOS}/${imageUrl.split('/').pop().split('?')[0]}`;
+        }
+        if (imageUrl.startsWith('/')) return this.categoryPlaceholder(product.Category__c);
+        return imageUrl;
+    }
+
+    handleImageError(event) {
+        const image = event.currentTarget;
+        const fallbackImage = image.dataset.fallback;
+        if (fallbackImage && image.getAttribute('src') !== fallbackImage) {
+            image.src = fallbackImage;
         }
     }
 
     handleSearch(event) {
         this.searchKey = event.target.value;
+        this.currentPage = 1;
     }
 
     handleCategory(event) {
         this.selectedCategory = event.detail.value;
+        this.currentPage = 1;
+    }
+
+    get brandOptions() {
+        return this.filterOptions('Brand__c', 'All brands');
+    }
+
+    get genderOptions() {
+        return [
+            { label: 'All genders', value: '' }, { label: 'Women', value: 'Women' }, { label: 'Men', value: 'Men' },
+            ...this.filterOptions('Gender__c', 'All genders').slice(1).filter(option => !['Women', 'Men'].includes(option.value))
+        ];
+    }
+
+    get colorOptions() {
+        return this.filterOptions('Color__c', 'All colors');
+    }
+
+    filterOptions(fieldName, allLabel) {
+        const values = [...new Set(this.products
+            .map(product => product[fieldName])
+            .filter(value => Boolean(value)))].sort((a, b) => a.localeCompare(b));
+        return [{ label: allLabel, value: '' }, ...values.map(value => ({ label: value, value }))];
+    }
+
+    get filteredProducts() {
+        let results = this.products.filter(product => {
+            if (this.showWishlist && !this.favoriteIds.includes(product.Id)) return false;
+            if (this.selectedBrand && product.Brand__c !== this.selectedBrand) return false;
+            if (this.selectedGender && product.Gender__c !== this.selectedGender) return false;
+            if (this.selectedColor && product.Color__c !== this.selectedColor) return false;
+            if (this.minPrice !== '' && product.Price__c < Number(this.minPrice)) return false;
+            if (this.maxPrice !== '' && product.Price__c > Number(this.maxPrice)) return false;
+            return true;
+        });
+
+        results = [...results];
+        if (this.sortBy === 'price-low') {
+            results.sort((a, b) => a.Price__c - b.Price__c);
+        } else if (this.sortBy === 'price-high') {
+            results.sort((a, b) => b.Price__c - a.Price__c);
+        } else if (this.sortBy === 'discount-high') {
+            results.sort((a, b) => b.discountPercent - a.discountPercent || a.Name.localeCompare(b.Name));
+        } else {
+            results.sort((a, b) => a.Name.localeCompare(b.Name));
+        }
+        return results;
+    }
+
+    get visibleProducts() {
+        const start = (this.currentPage - 1) * this.pageSize;
+        return this.filteredProducts.slice(start, start + this.pageSize);
+    }
+
+    get resultCount() {
+        return this.filteredProducts.length;
+    }
+
+    get hasProducts() {
+        return this.resultCount > 0;
+    }
+
+    get pageCount() {
+        return Math.max(1, Math.ceil(this.resultCount / this.pageSize));
+    }
+
+    get pageSummary() {
+        return `Page ${this.currentPage} of ${this.pageCount}`;
+    }
+
+    get canGoPrevious() {
+        return this.currentPage > 1;
+    }
+
+    get canGoNext() {
+        return this.currentPage < this.pageCount;
+    }
+
+    get disablePrevious() {
+        return !this.canGoPrevious;
+    }
+
+    get disableNext() {
+        return !this.canGoNext;
+    }
+
+    get showPagination() {
+        return this.resultCount > this.pageSize;
+    }
+
+    handleCatalogFilterChange(event) {
+        this[event.target.name] = event.target.value;
+        this.currentPage = 1;
+    }
+
+    handleSortChange(event) {
+        this.sortBy = event.detail.value;
+        this.currentPage = 1;
+    }
+
+    handleResetFilters() {
+        this.searchKey = '';
+        this.selectedCategory = '';
+        this.selectedBrand = '';
+        this.selectedGender = '';
+        this.selectedColor = '';
+        this.minPrice = '';
+        this.maxPrice = '';
+        this.sortBy = 'name';
+        this.currentPage = 1;
+    }
+
+    handlePreviousPage() {
+        if (this.canGoPrevious) this.currentPage -= 1;
+    }
+
+    handleNextPage() {
+        if (this.canGoNext) this.currentPage += 1;
     }
 
     handleAddToCart(event) {
@@ -99,17 +315,38 @@ export default class StoreFront extends LightningElement {
         }
 
         if (existingItem) {
-            this.cart = this.cart.map(item =>
-                item.Id === productId
-                    ? { ...item, quantity: item.quantity + 1 }
-                    : item
-            );
+            this.cart = this.cart.map(item => {
+                if (item.Id === productId) {
+                    return { ...item, quantity: item.quantity + 1 };
+                }
+                return item;
+            });
         } else {
             this.cart = [
                 ...this.cart,
                 { ...product, quantity: 1 }
             ];
         }
+    }
+
+    handleToggleFavorite(event) {
+        const productId = event.currentTarget.dataset.id;
+        const isFavorite = this.favoriteIds.includes(productId);
+        this.favoriteIds = isFavorite
+            ? this.favoriteIds.filter(id => id !== productId)
+            : [...this.favoriteIds, productId];
+        this.products = this.products.map(product => ({
+            ...product,
+            isFavorite: this.favoriteIds.includes(product.Id),
+            favoriteIcon: this.favoriteIds.includes(product.Id) ? 'utility:favorite' : 'utility:favorite_alt',
+            favoriteLabel: this.favoriteIds.includes(product.Id) ? 'Remove from wishlist' : 'Add to wishlist'
+        }));
+        try {
+            window.localStorage.setItem('shopease-favorites', JSON.stringify(this.favoriteIds));
+        } catch {
+            this.showMessage('Wishlist not saved', 'Browser storage is unavailable.', 'warning');
+        }
+        this.currentPage = 1;
     }
 
     handleCustomerInput(event) {
@@ -144,14 +381,85 @@ export default class StoreFront extends LightningElement {
     }
 
     handleNav(event) {
-        const target = this.template.querySelector(`[data-section="${event.currentTarget.dataset.target}"]`);
+        const sectionName = event.currentTarget.dataset.target;
+        if (sectionName === 'wishlist') {
+            this.showWishlist = true;
+            this.currentPage = 1;
+            this.template.querySelector('[data-section="products"]').scrollIntoView({ behavior: 'smooth' });
+            return;
+        }
+        if (sectionName === 'products') this.showWishlist = false;
+        const target = this.template.querySelector(`[data-section="${sectionName}"]`);
         target.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    get wishlistCount() {
+        return this.favoriteIds.length;
+    }
+
+    get wishlistHeading() {
+        return this.showWishlist ? 'Your wishlist' : 'Products';
+    }
+
+    get emptyResultsMessage() {
+        return this.showWishlist ? 'Your wishlist is empty. Save a product with the heart button.' : 'No products match these filters.';
+    }
+
+    get currentSlide() {
+        return this.carouselSlides[this.currentSlideIndex];
+    }
+
+    get carouselIndicators() {
+        return this.carouselSlides.map((slide, index) => ({
+            ...slide,
+            index,
+            label: `Show banner ${index + 1}`,
+            cssClass: index === this.currentSlideIndex ? 'carousel-dot active' : 'carousel-dot'
+        }));
+    }
+
+    handlePreviousSlide() {
+        this.currentSlideIndex = (this.currentSlideIndex - 1 + this.carouselSlides.length) % this.carouselSlides.length;
+    }
+
+    handleNextSlide() {
+        this.currentSlideIndex = (this.currentSlideIndex + 1) % this.carouselSlides.length;
+    }
+
+    handleSelectSlide(event) {
+        this.currentSlideIndex = Number(event.currentTarget.dataset.index);
+    }
+
+    handleCategoryTile(event) {
+        const { category, gender, name } = event.currentTarget.dataset;
+        this.selectedCategory = category || (gender ? 'Fashion' : name);
+        this.selectedGender = gender || '';
+        this.selectedBrand = '';
+        this.selectedColor = '';
+        this.showWishlist = false;
+        this.currentPage = 1;
+        this.template.querySelector('[data-section="products"]').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    get heroStyle() {
+        return `--hero-image: url("${PHOTOS}/${this.currentSlide.image}")`;
+    }
+
+    handleGenderQuickFilter(event) {
+        this.selectedCategory = 'Fashion';
+        this.selectedGender = event.currentTarget.dataset.gender;
+        this.showWishlist = false;
+        this.currentPage = 1;
+        this.template.querySelector('[data-section="products"]').scrollIntoView({ behavior: 'smooth' });
     }
 
     handleQty(event) {
         const { id, delta } = event.currentTarget.dataset;
         this.cart = this.cart
-            .map(i => i.Id === id ? { ...i, quantity: Math.min(i.quantity + Number(delta), i.Stock_Quantity__c) } : i)
+            .map(i => {
+                if (i.Id !== id) return i;
+                return { ...i, quantity: Math.min(i.quantity + Number(delta), i.Stock_Quantity__c) };
+            })
             .filter(i => i.quantity > 0);
     }
 

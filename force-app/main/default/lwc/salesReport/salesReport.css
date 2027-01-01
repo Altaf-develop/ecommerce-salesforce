@@ -38,6 +38,11 @@
     gap: 20px;
 }
 
+.report-controls { display:grid; grid-template-columns:repeat(2,minmax(160px,240px)); gap:14px; margin:18px 0; }
+.report-state { padding:22px; border:1px dashed #cbd5e1; border-radius:12px; color:#64748b; background:#f8fafc; }
+.report-state.error { color:#b42318; border-color:#fecaca; background:#fff5f5; }
+.data-row:not(:has(.track)) { padding:10px 0; border-bottom:1px solid #edf1f6; }
+
 .card {
     min-width: 0;
     padding: 22px;
@@ -151,6 +156,7 @@
 }
 
 @media (max-width: 760px) {
+    .report-controls { grid-template-columns:1fr; }
     .grid {
         grid-template-columns: 1fr;
     }

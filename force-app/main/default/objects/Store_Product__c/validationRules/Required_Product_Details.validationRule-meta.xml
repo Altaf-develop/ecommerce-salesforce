@@ -2,6 +2,6 @@
 <ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
     <fullName>Required_Product_Details</fullName>
     <active>true</active>
-    <errorConditionFormula>OR(ISBLANK(SKU__c), ISBLANK(TEXT(Category__c)), ISBLANK(Price__c), Price__c &lt;= 0, ISBLANK(Stock_Quantity__c), Stock_Quantity__c &lt; 0)</errorConditionFormula>
-    <errorMessage>Enter SKU, Category, a Price above 0 and Stock of 0 or more.</errorMessage>
+    <errorConditionFormula>OR(ISBLANK(SKU__c), ISBLANK(TEXT(Category__c)), ISBLANK(Price__c), Price__c &lt;= 0, ISBLANK(Stock_Quantity__c), Stock_Quantity__c &lt; 0, AND(NOT(ISBLANK(MRP__c)), MRP__c &lt; Price__c))</errorConditionFormula>
+    <errorMessage>Enter SKU, Category, a Price above 0 and Stock of 0 or more. MRP must be at least the selling price.</errorMessage>
 </ValidationRule>
