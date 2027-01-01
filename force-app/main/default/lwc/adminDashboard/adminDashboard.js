@@ -41,11 +41,39 @@ export default class AdminDashboard extends LightningElement {
     customerPhone = '';
 
     isSaving = false;
+    currentSection = 'overview';
 
     wiredCustomersResult;
 
     get hasRecentOrders() {
         return this.recentOrders.length > 0;
+    }
+
+    get pageTitle() {
+        const titles = {
+            overview: 'Dashboard Overview',
+            reports: 'Analytics & Reports',
+            orders: 'Order Management',
+            products: 'Products & Stock',
+            customers: 'Customer Management'
+        };
+        return titles[this.currentSection] || titles.overview;
+    }
+
+    get isOverview() { return this.currentSection === 'overview'; }
+    get isReports() { return this.currentSection === 'reports'; }
+    get isOrders() { return this.currentSection === 'orders'; }
+    get isProducts() { return this.currentSection === 'products'; }
+    get isCustomers() { return this.currentSection === 'customers'; }
+
+    get overviewNavClass() { return this.navClass('overview'); }
+    get reportsNavClass() { return this.navClass('reports'); }
+    get ordersNavClass() { return this.navClass('orders'); }
+    get productsNavClass() { return this.navClass('products'); }
+    get customersNavClass() { return this.navClass('customers'); }
+
+    navClass(section) {
+        return this.currentSection === section ? 'nav-item active' : 'nav-item';
     }
 
     get hasCustomers() {
@@ -145,8 +173,7 @@ export default class AdminDashboard extends LightningElement {
     }
 
     handleNav(event) {
-        const target = this.template.querySelector(`[data-section="${event.currentTarget.dataset.target}"]`);
-        target.scrollIntoView({ behavior: 'smooth' });
+        this.currentSection = event.currentTarget.dataset.target;
     }
 
     handleCustomerInput(event) {

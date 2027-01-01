@@ -316,6 +316,8 @@
     animation: fadeUp .4s ease both;
 }
 
+.overview-page { animation: fadeUp .35s ease both; }
+
 .section-heading {
     display: flex;
     align-items: center;

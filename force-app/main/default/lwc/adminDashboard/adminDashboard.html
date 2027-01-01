@@ -13,27 +13,27 @@
             <div class="nav-label">MAIN MENU</div>
 
             <nav class="sidebar-nav">
-                <button class="nav-item active" data-target="overview" onclick={handleNav}>
+                <button class={overviewNavClass} data-target="overview" aria-current={isOverview} onclick={handleNav}>
                     <lightning-icon icon-name="utility:dashboard" size="small"></lightning-icon>
                     <span>Overview</span>
                 </button>
 
-                <button class="nav-item" data-target="reports" onclick={handleNav}>
+                <button class={reportsNavClass} data-target="reports" aria-current={isReports} onclick={handleNav}>
                     <lightning-icon icon-name="utility:chart" size="small"></lightning-icon>
                     <span>Analytics & Reports</span>
                 </button>
 
-                <button class="nav-item" data-target="orders" onclick={handleNav}>
+                <button class={ordersNavClass} data-target="orders" aria-current={isOrders} onclick={handleNav}>
                     <lightning-icon icon-name="utility:orders" size="small"></lightning-icon>
                     <span>Orders</span>
                 </button>
 
-                <button class="nav-item" data-target="products" onclick={handleNav}>
+                <button class={productsNavClass} data-target="products" aria-current={isProducts} onclick={handleNav}>
                     <lightning-icon icon-name="utility:product" size="small"></lightning-icon>
                     <span>Products & Stock</span>
                 </button>
 
-                <button class="nav-item" data-target="customers" onclick={handleNav}>
+                <button class={customersNavClass} data-target="customers" aria-current={isCustomers} onclick={handleNav}>
                     <lightning-icon icon-name="utility:people" size="small"></lightning-icon>
                     <span>Customers</span>
                 </button>
@@ -56,7 +56,7 @@
             <header class="topbar">
                 <div>
                     <p class="eyebrow">BUSINESS MANAGEMENT</p>
-                    <h1>Dashboard Overview</h1>
+                    <h1>{pageTitle}</h1>
                     <p class="topbar-subtitle">Monitor your store performance and operations.</p>
                 </div>
                 <div class="admin-tag">
@@ -65,7 +65,9 @@
                 </div>
             </header>
 
-            <section class="welcome-section" data-section="overview">
+            <template if:true={isOverview}>
+            <section class="overview-page" data-section="overview">
+            <section class="welcome-section">
                 <div>
                     <span class="welcome-label">YOUR STORE AT A GLANCE</span>
                     <h2>Welcome to ShopEase</h2>
@@ -134,7 +136,10 @@
                 </article>
 
             </section>
+            </section>
+            </template>
 
+            <template if:true={isReports}>
             <section class="content-section reports-section" data-section="reports">
                 <div class="section-heading">
                     <div>
@@ -150,7 +155,9 @@
                     <c-sales-report></c-sales-report>
                 </div>
             </section>
+            </template>
 
+            <template if:true={isOrders}>
             <section class="content-section" data-section="orders">
                 <div class="section-heading">
                     <div>
@@ -215,7 +222,9 @@
                     </div>
                 </template>
             </section>
+            </template>
 
+            <template if:true={isProducts}>
             <section class="content-section inventory-section" data-section="products">
                 <div class="section-heading">
                     <div>
@@ -229,7 +238,9 @@
                 </div>
                 <c-inventory-manager></c-inventory-manager>
             </section>
+            </template>
 
+            <template if:true={isCustomers}>
             <section class="content-section customer-section" data-section="customers">
                 <div class="section-heading">
                     <div>
@@ -373,6 +384,7 @@
                     </div>
                 </template>
             </section>
+            </template>
 
             <template if:true={error}>
                 <div class="message error-message">
