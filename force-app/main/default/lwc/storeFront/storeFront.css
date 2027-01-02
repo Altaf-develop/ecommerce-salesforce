@@ -100,9 +100,9 @@ button {
     background: radial-gradient(circle at 80% 40%, rgba(253,186,116,.55), transparent 24%), linear-gradient(115deg, #3d2c23, #7c6046 58%, #b88761);
 }
 
-.women-tile { background:linear-gradient(145deg,rgba(43,21,35,.12),rgba(43,21,35,.76)),url('/resource/ProductPhotos/PH1-FAS-002.jpg') center/cover,#a44864; }
-.men-tile { background:linear-gradient(145deg,rgba(20,33,61,.12),rgba(20,33,61,.78)),url('/resource/ProductPhotos/PH1-FAS-001.jpg') center/cover,#365276; }
-.shoes-tile { background:linear-gradient(145deg,rgba(43,32,24,.12),rgba(43,32,24,.78)),url('/resource/ProductPhotos/shoes.jpg') center/cover,#79583e; }
+.women-tile { background:linear-gradient(145deg,rgba(43,21,35,.12),rgba(43,21,35,.76)),url('/resource/ProductPhotos/PH1-FAS-002.jpg?v=20270102') center/cover,#a44864; }
+.men-tile { background:linear-gradient(145deg,rgba(20,33,61,.12),rgba(20,33,61,.78)),url('/resource/ProductPhotos/PH1-FAS-001.jpg?v=20270102') center/cover,#365276; }
+.shoes-tile { background:linear-gradient(145deg,rgba(43,32,24,.12),rgba(43,32,24,.78)),url('/resource/ProductPhotos/shoes.jpg?v=20270102') center/cover,#79583e; }
 .category-tiles { grid-template-columns:repeat(4,minmax(0,1fr)); }
 .gender-shortcuts { display:flex; flex-wrap:wrap; gap:7px; margin:10px 0 16px; }
 .gender-shortcuts button { padding:7px 12px; border:1px solid var(--line); border-radius:999px; background:#fff; color:#334155; font-size:12px; }

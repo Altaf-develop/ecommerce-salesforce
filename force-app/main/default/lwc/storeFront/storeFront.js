@@ -11,6 +11,8 @@ import placeOrder from '@salesforce/apex/StoreOrderController.placeOrder';
 import trackOrder from '@salesforce/apex/StoreOrderController.trackOrder';
 import cancelOrder from '@salesforce/apex/StoreOrderController.cancelOrder';
 
+const PHOTO_VERSION = '20270102';
+
 export default class StoreFront extends LightningElement {
 
     products = [];
@@ -138,14 +140,14 @@ export default class StoreFront extends LightningElement {
             Sports: 'football.jpg'
         };
         const photoName = photoByCategory[category] || 'mug.jpg';
-        return `${PHOTOS}/${photoName}`;
+        return `${PHOTOS}/${photoName}?v=${PHOTO_VERSION}`;
     }
 
     resolveProductImage(product) {
         const imageUrl = (product.Image_URL__c || '').trim();
         if (!imageUrl || /placehold\.co|placeholder|example\.com/i.test(imageUrl)) return this.categoryPlaceholder(product.Category__c);
         if (imageUrl.includes('/resource/ProductPhotos')) {
-            return `${PHOTOS}/${imageUrl.split('/').pop().split('?')[0]}`;
+            return `${PHOTOS}/${imageUrl.split('/').pop().split('?')[0]}?v=${PHOTO_VERSION}`;
         }
         if (imageUrl.startsWith('/')) return this.categoryPlaceholder(product.Category__c);
         return imageUrl;
@@ -442,7 +444,7 @@ export default class StoreFront extends LightningElement {
     }
 
     get heroStyle() {
-        return `--hero-image: url("${PHOTOS}/${this.currentSlide.image}")`;
+        return `--hero-image: url("${PHOTOS}/${this.currentSlide.image}?v=${PHOTO_VERSION}")`;
     }
 
     handleGenderQuickFilter(event) {

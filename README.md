@@ -41,7 +41,7 @@ sf data import bulk --sobject Store_Product__c --file sample-products.csv --targ
 ```
 
 If the import reports a line-ending error, add `--line-ending LF` or `--line-ending CRLF` to match the file.
-The sample data uses placeholder images. Photos are in the `ProductPhotos` static resource.
+The sample import contains 10 products with matching images from the `ProductPhotos` static resource. For the 40-product catalog, use `scripts/catalog/phase1-products-with-images.csv` instead of `sample-products.csv` in the import command. Import only one catalog file because the two files contain separate sample datasets.
 
 ## Tests and CI/CD
 
